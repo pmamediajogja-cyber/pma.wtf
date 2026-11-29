@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 87',
+    title: 'PC BOOT 5 MENIT',
+    premise: 'Bro nyalain PC pagi-pagi, layar loading muter hampir 5 menit — ditinggal bikin kopi, balik lagi ternyata masih loading; pas akhirnya mau masuk desktop, PC malah restart lagi.',
+    date: '29 NOV 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=11t1njnDeUFQLEe9cm4sG3VByThlkVcZP&sz=w1080',
+      'https://drive.google.com/thumbnail?id=13Vh4XMKxx0bOgMEY6lidmkUUpP2IzWy-&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1trPWYXpslrv0jSOUYiY7xbAkjf2G3zkh&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 86',
     title: 'BAJU PUTIH JADI PINK',
     premise: 'bro cuci baju putih bareng baju merah, baju putihnya jadi pink — facepalm, digosok tetap pink, akhirnya dipakai pede ke warung kopi',
