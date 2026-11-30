@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-prambanan',
+    brand: 'PAGI DI PRAMBANAN',
+    niche: 'PRAMBANAN VOL. 01 art print',
+    tagline: 'Kabut pagi menyelimuti candi, matahari terbit di balik Merapi.',
+    signs:
+      'Poster = Prambanan temple spires in morning mist, sunrise behind Mount Merapi, rice fields in the foreground; Frame mockup = cozy reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1rjJuT1LWCFNmak3-BpNNA_aIn18dpQJ8&sz=w1080',
+    date: '30 Nov 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-prambanan',
     brand: 'SENJA DI PRAMBANAN',
     niche: 'PRAMBANAN VOL. 01 art print',
