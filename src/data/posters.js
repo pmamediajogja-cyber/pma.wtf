@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-prambanan',
+    brand: 'SENJA DI PRAMBANAN',
+    niche: 'PRAMBANAN VOL. 01 art print',
+    tagline: 'Candi menjulang di langit senja, siluet batu kuno dan burung pulang.',
+    signs:
+      'Poster = Prambanan at dusk, ancient stone silhouettes and birds flying home; Frame mockup = hallway wall',
+    image: 'https://drive.google.com/thumbnail?id=1U6Wv-023dg1B-41wj8yV5BzXFSeJebpj&sz=w1080',
+    date: '30 Nov 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-baron',
     brand: 'SENJA DI BARON',
     niche: 'GUNUNGKIDUL VOL. 01 art print',
