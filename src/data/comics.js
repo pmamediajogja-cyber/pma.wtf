@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 88',
+    title: 'KEPEDESAN',
+    premise: 'bro pesan ayam geprek level 10 pede banget, kepedesan parah — es teh habis, akhirnya nyerah sama sambalnya',
+    date: '30 NOV 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=19iUY6t20KjXqpJODK-lPPTqw8mZHvsKv&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1jNTP-6dsF21pFSrEWzBjrfCEFtdCyk4n&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1ArF9YqEedl9c108m_xs00-dp3OVhBMHz&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 87',
     title: 'PC BOOT 5 MENIT',
     premise: 'Bro nyalain PC pagi-pagi, layar loading muter hampir 5 menit — ditinggal bikin kopi, balik lagi ternyata masih loading; pas akhirnya mau masuk desktop, PC malah restart lagi.',
