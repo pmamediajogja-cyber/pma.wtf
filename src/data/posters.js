@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'candi-di-tengah-sawah',
+    brand: 'CANDI DI TENGAH SAWAH',
+    niche: 'PRAMBANAN VOL. 01 art print',
+    tagline: 'Candi megah di antara sawah hijau, langit biru pagi.',
+    signs:
+      'Poster = candi megah di antara sawah hijau, langit biru pagi; Frame mockup = studio',
+    image: 'https://drive.google.com/thumbnail?id=1zd1F_dWF6JF3lde5_M7CVU1BZBdsuBf1&sz=w1080',
+    date: '30 Nov 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-prambanan',
     brand: 'PAGI DI PRAMBANAN',
     niche: 'PRAMBANAN VOL. 01 art print',
