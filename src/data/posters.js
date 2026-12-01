@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'kabut-di-dieng',
+    brand: 'KABUT DI DIENG',
+    niche: 'DIENG VOL. 01 art print',
+    tagline: 'Kabut pagi di dataran tinggi Dieng, candi kecil di antara telaga.',
+    signs:
+      'Poster = kabut pagi di dataran tinggi Dieng, candi kecil di antara telaga; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1ymZtTZ8PWWyVk-iW-J23ggSRHAxJXHoY&sz=w1080',
+    date: '01 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'candi-di-tengah-sawah',
     brand: 'CANDI DI TENGAH SAWAH',
     niche: 'PRAMBANAN VOL. 01 art print',
