@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 89',
+    title: 'HP MATI PAS BAYAR QRIS',
+    premise: 'bro makan di warteg, mau bayar pakai QRIS, baterai HP 2% lalu HP mati — pinjam powerbank, HP nyala 1% lalu mati lagi pas loading, akhirnya bayar pakai receh 5 ribu',
+    date: '01 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1hYEZQgn0RkOVxdip6RD4nQOljtuPQjhv&sz=w1080',
+      'https://drive.google.com/thumbnail?id=110rTRjU7_AlBbtEgtdvc3KDhwZ5_TXrS&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1JwWFLm0JmSMOSwExsGzCZgZfAjCbyJu2&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 88',
     title: 'KEPEDESAN',
     premise: 'bro pesan ayam geprek level 10 pede banget, kepedesan parah — es teh habis, akhirnya nyerah sama sambalnya',
