@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-laweyan',
+    brand: 'SENJA DI LAWEYAN',
+    niche: 'SOLO VOL. 01 art print',
+    tagline: 'Gang batik Laweyan di senja, dinding bata tua dan lampu kuning.',
+    signs:
+      'Poster = gang batik Laweyan di senja; Frame mockup = hallway',
+    image: 'https://drive.google.com/thumbnail?id=1oKMUj2Ish-uIaOw5YIAvMeOyX5ux15kt&sz=w1080',
+    date: '02 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-keraton-solo',
     brand: 'PAGI DI KERATON SOLO',
     niche: 'SOLO VOL. 01 art print',
