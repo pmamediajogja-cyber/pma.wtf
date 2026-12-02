@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-keraton-solo',
+    brand: 'PAGI DI KERATON SOLO',
+    niche: 'SOLO VOL. 01 art print',
+    tagline: 'keraton Solo di kabut pagi, payung emas dan gerbang kuno, langit jingga.',
+    signs:
+      'Poster = keraton Solo di kabut pagi, payung emas dan gerbang kuno, langit jingga; Frame mockup = artist studio',
+    image: 'https://drive.google.com/thumbnail?id=1CzaXc62ScEek7cpfSX-9Vi6vRBxKkinP&sz=w1080',
+    date: '02 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'kabut-di-dieng',
     brand: 'KABUT DI DIENG',
     niche: 'DIENG VOL. 01 art print',
