@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-kaliurang',
+    brand: 'SENJA DI KALIURANG',
+    niche: 'MERAPI VOL. 01 art print',
+    tagline: 'Merapi siluet di senja jingga, warung kopi di lereng.',
+    signs:
+      'Poster = Merapi siluet di senja jingga, warung kopi di lereng; Frame mockup = living room, cozy modern',
+    image: 'https://drive.google.com/thumbnail?id=1l9RxQiNxsKAMu2cvDYAj4P9lTRGgaHjn&sz=w1080',
+    date: '03 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-laweyan',
     brand: 'SENJA DI LAWEYAN',
     niche: 'SOLO VOL. 01 art print',
