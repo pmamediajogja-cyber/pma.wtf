@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AHU Autofill
 // @namespace    local.ahu-fidusia-autofill
-// @version      2.3.2
+// @version      2.3.3
 // @updateURL   https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill.user.js
 // @downloadURL https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill.user.js
 // @description  AHU Autofill: animasi ketik per huruf + auto-scroll sampai rangka/mesin (tombol "cek data" disorot, tetap manual); update otomatis via GitHub. Penerus final32; final31 adalah versi STABIL. Tanpa submit/pembayaran otomatis.
@@ -13,6 +13,17 @@
 // @require      https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js
 // @run-at       document-idle
 // ==/UserScript==
+
+// REVISI 2026-12-04 (shortcut keyboard tangan kiri, perintah user "tambahi fitur shortcut keyboard untuk shortcut tangan kiri ya"):
+// - Shortcut keyboard (Alt+huruf, klaster home row kiri A-S-D-F — sama seperti
+//   script Cek Noka Nosin v1.0.1, supaya muscle memory konsisten): Alt+A = Prev,
+//   Alt+S = Isi record, Alt+D = Next, Alt+F = fokus ke kotak Loncat (langsung
+//   ketik No. Akta / #record lalu Enter). Alt+huruf tidak mengetik karakter ke
+//   field, jadi shortcut boleh jalan dari mana saja — KECUALI saat focus sedang
+//   di pemilih file Excel (supaya tidak mengganggu dialog file). Tiap aksi cek
+//   tombol disabled dulu sebelum memanggil fungsinya.
+// - Label + title tombol diperbarui supaya shortcut kelihatan di panel; baris
+//   bantuan shortcut ditambahkan di bawah status. Logika lain TIDAK berubah.
 
 // REVISI 2026-11-13 (rename + auto-update, perintah user "gas setup, ubah dulu penamaannya"):
 // - Nama dipendekkan: file "ahu-autofill.user.js", @name "AHU Autofill"
@@ -423,7 +434,7 @@
       </label>
       <div style="display:flex;gap:6px">
         <input id="ahuJump" type="text" placeholder="Loncat di batch ini: No. Akta (80) / #record (#5)" style="flex:1;min-width:0;padding:7px 9px;border:1px solid #374151;border-radius:9px;background:#0b1220;color:#f9fafb;font-size:12px">
-        <button type="button" id="ahuJumpBtn" style="flex:none;padding:7px 12px">Loncat</button>
+        <button type="button" id="ahuJumpBtn" title="Loncat (Alt+F)" style="flex:none;padding:7px 12px">Loncat</button>
       </div>
       <label class="ahu-label">Pilih file Excel (.xlsx) <input id="ahuCsvFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <div id="ahuFileInfo">Belum ada file.</div>
@@ -435,15 +446,16 @@
         </select>
       </label>
       <div class="ahu-main-actions">
-        <button type="button" id="ahuFill" disabled>Isi record</button>
+        <button type="button" id="ahuFill" title="Isi record (Alt+S)" disabled>Isi record (Alt+S)</button>
         <button type="button" id="ahuFillRecipient" disabled>Isi kontak + Lebak Bulus</button>
       </div>
       <div class="ahu-nav-actions">
-        <button type="button" id="ahuPrev" disabled>← Prev</button>
-        <button type="button" id="ahuNext" disabled>Next →</button>
+        <button type="button" id="ahuPrev" title="Record sebelumnya (Alt+A)" disabled>← Prev (Alt+A)</button>
+        <button type="button" id="ahuNext" title="Record berikutnya (Alt+D)" disabled>Next → (Alt+D)</button>
       </div>
       <div id="ahuProgress">Record 0 / 0</div>
       <div id="ahuStatus" role="status">Menunggu file Excel.</div>
+      <div class="ahu-note">Shortcut keyboard (Alt+huruf): Alt+A = Prev, Alt+S = Isi record, Alt+D = Next, Alt+F = fokus ke kotak Loncat. Empat tombol berdekatan di home row kiri (A-S-D-F) supaya gampang dijangkau satu tangan kiri — alur berulang: Isi (S) → cek data manual → Next (D) → Isi lagi.</div>
       <details>
         <summary>Format Excel dan batasan</summary>
         <p>Panel bisa digeser (tarik header) dan diperbesar/diperkecil (tarik grip \u2198 di sudut kanan-bawah) — tulisan dan kotak ikut mengecil/membesar; posisi dan ukuran tersimpan otomatis.</p>
@@ -2139,6 +2151,33 @@
   // final24: kotak Loncat (tombol + Enter).
   $('#ahuJumpBtn').addEventListener('click', jumpToRecord);
   $('#ahuJump').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToRecord(); } });
+
+  // v2.3.3 — Shortcut keyboard (Alt+huruf): Alt+A = Prev, Alt+S = Isi record,
+  // Alt+D = Next, Alt+F = fokus ke kotak Loncat (langsung ketik lalu Enter).
+  // Klaster A-S-D-F di home row kiri, gampang dijangkau satu tangan kiri.
+  // Alt+huruf tidak mengetik karakter ke field, jadi shortcut boleh jalan
+  // dari mana saja — KECUALI saat focus sedang di pemilih file Excel
+  // (supaya tidak mengganggu dialog file).
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'file') return;
+    const k = String(e.key || '').toLowerCase();
+    if (k === 's') {
+      e.preventDefault();
+      if (!$('#ahuFill').disabled) fillRecord();
+    } else if (k === 'd') {
+      e.preventDefault();
+      if (!$('#ahuNext').disabled) goToRecord(1);
+    } else if (k === 'a') {
+      e.preventDefault();
+      if (!$('#ahuPrev').disabled) goToRecord(-1);
+    } else if (k === 'f') {
+      e.preventDefault();
+      const jump = document.querySelector('#ahuJump');
+      if (jump) { jump.focus(); jump.select(); }
+    }
+  });
 
   $('#ahuMin').addEventListener('click', () => {
     const body = $('#ahuBody');
