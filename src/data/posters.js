@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-sumur-gumuling',
+    brand: 'SENJA DI SUMUR GUMULING',
+    niche: 'TAMAN SARI VOL. 01 art print',
+    tagline: 'Cahaya senja masuk lewat lubang Sumur Gumuling, bayangan melengkung.',
+    signs:
+      'Poster = cahaya senja menembus lubang Sumur Gumuling; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1yeUirIlyo4RU1HDT1b2Rrq-2esSvJidE&sz=w1080',
+    date: '04 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-taman-sari',
     brand: 'PAGI DI TAMAN SARI',
     niche: 'TAMAN SARI VOL. 01 art print',
