@@ -5,6 +5,30 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 90',
+    title: 'STANDAR SAMPING',
+    premise: 'Bro starter motor nggak nyala sampai sadar standar samping masih turun.',
+    date: '04 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1VPJLfNHq0QQ6TJcuTU_GmK22jQgYu77h&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1O8Bs_Zhltrahx_j92lJ45cHEcfoonfRq&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1XnbebhzfsWrLrHEy8HkOfNbtcK9euvVt&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 90',
+    title: 'STANDAR SAMPING',
+    premise: 'bro starter motor berkali-kali nggak nyala, panik cek bensin, ternyata standar samping masih turun',
+    date: '04 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1VPJLfNHq0QQ6TJcuTU_GmK22jQgYu77h&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1O8Bs_Zhltrahx_j92lJ45cHEcfoonfRq&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1XnbebhzfsWrLrHEy8HkOfNbtcK9euvVt&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 89',
     title: 'HP MATI PAS BAYAR QRIS',
     premise: 'bro makan di warteg, mau bayar pakai QRIS, baterai HP 2% lalu HP mati — pinjam powerbank, HP nyala 1% lalu mati lagi pas loading, akhirnya bayar pakai receh 5 ribu',
