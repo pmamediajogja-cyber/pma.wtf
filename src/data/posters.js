@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-taman-sari',
+    brand: 'PAGI DI TAMAN SARI',
+    niche: 'TAMAN SARI VOL. 01 art print',
+    tagline: 'Kolam Taman Sari di pagi hari, air tenang dan gapura kuno.',
+    signs:
+      'Poster = calm morning at the Taman Sari water castle; Frame mockup = warm living room wall',
+    image: 'https://drive.google.com/thumbnail?id=1kmG4kGgWMqHv53PJwp2pVPGZ3bgPUAUe&sz=w1080',
+    date: '04 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-kaliurang',
     brand: 'SENJA DI KALIURANG',
     niche: 'MERAPI VOL. 01 art print',
