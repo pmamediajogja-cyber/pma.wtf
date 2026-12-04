@@ -25,9 +25,12 @@
 //   clear dan di awal fill) yang mengosongkan teks status "Obyek (Belum)
 //   Terdaftar" secara langsung.
 // - Shortcut keyboard (Alt+huruf, tidak bentrok dengan ketikan form):
-//   Alt+I = Isi Noka Nosin, Alt+N = Next, Alt+P = Prev, Alt+L = fokus ke
-//   kotak Loncat (langsung ketik lalu Enter). Tidak aktif saat focus di
-//   pemilih file Excel. Shortcut ditampilkan di title/label tombol + bantuan.
+//   klaster home row H-J-K-L (satu tangan, berdekatan): Alt+H = Prev,
+//   Alt+J = Isi Noka Nosin (aksi utama, jari telunjuk), Alt+K = Next
+//   (tepat di sebelah J — alur berulang: Isi → cek data → Next → Isi lagi),
+//   Alt+L = fokus ke kotak Loncat (langsung ketik lalu Enter). Tidak aktif
+//   saat focus di pemilih file Excel. Shortcut ditampilkan di title/label
+//   tombol + bantuan.
 // AHU Autofill Cek Noka Nosin v1.0.0 (2026-12-04, perintah user):
 // Varian ramping dari AHU Autofill — HANYA mengisi No. Rangka + No. Mesin
 // di form Pendaftaran AHU, untuk cek NOKA/NOSIN kontrak baru sebelum
@@ -82,11 +85,11 @@
         </select>
       </label>
       <div class="ahu-main-actions">
-        <button type="button" id="cekFill" title="Isi Noka Nosin (Alt+I)" disabled>Isi Noka Nosin (Alt+I)</button>
+        <button type="button" id="cekFill" title="Isi Noka Nosin (Alt+J)" disabled>Isi Noka Nosin (Alt+J)</button>
       </div>
       <div class="ahu-nav-actions">
-        <button type="button" id="cekPrev" title="Record sebelumnya (Alt+P)" disabled>← Prev (Alt+P)</button>
-        <button type="button" id="cekNext" title="Record berikutnya (Alt+N)" disabled>Next → (Alt+N)</button>
+        <button type="button" id="cekPrev" title="Record sebelumnya (Alt+H)" disabled>← Prev (Alt+H)</button>
+        <button type="button" id="cekNext" title="Record berikutnya (Alt+K)" disabled>Next → (Alt+K)</button>
       </div>
       <div id="cekProgress">Record 0 / 0</div>
       <div id="cekStatus" role="status">Menunggu file Excel.</div>
@@ -97,7 +100,7 @@
         <p>Excel: sheet DATA_FIDUSIA, baris header berisi ID teknis. Kolom yang dipakai: no_perjanjian, nm_pemberi, nm_debitur, request (batch, misal 04/12), tgl_kontrak, category[0][input][22] (No. Rangka), category[0][input][23] (No. Mesin). Kolom no_akta boleh kosong — cek NOKA/NOSIN dilakukan sebelum penomoran akta. Baris tanpa No. Perjanjian DAN tanpa No. Akta dibuang.</p>
         <p>Batch dipilih dari kolom request (REQ); Next/Prev dan Kotak Loncat HANYA bergerak di dalam batch yang dipilih. Ketik #N (misal #5) untuk record ke-N di batch ini; ketik No. Akta (misal 80) bila Excel-nya punya nomor akta. Untuk loncat bebas ke semua record, pilih dulu 'Semua record' di dropdown batch.</p>
         <p>Next/Prev/Loncat/ganti batch mengosongkan form AHU (kecuali Penerima Fidusia dan data notaris) supaya siap untuk data baru. Form baru diisi ulang hanya saat "Isi Noka Nosin" diklik. Setelah rangka/mesin terisi, klik tombol "cek data" di form AHU secara manual, periksa hasilnya, lalu Next ke record berikutnya.</p>
-        <p>Shortcut keyboard (Alt+huruf, bisa dipakai dari mana saja di halaman, tidak mengganggu ketikan di form): <code>Alt+I</code> = Isi Noka Nosin, <code>Alt+N</code> = Next, <code>Alt+P</code> = Prev, <code>Alt+L</code> = fokus ke kotak Loncat (langsung ketik No. Akta / #record lalu tekan Enter). Shortcut tidak aktif saat kursor sedang di pemilih file Excel.</p>
+        <p>Shortcut keyboard (Alt+huruf, bisa dipakai dari mana saja di halaman, tidak mengganggu ketikan di form): <code>Alt+H</code> = Prev, <code>Alt+J</code> = Isi Noka Nosin, <code>Alt+K</code> = Next, <code>Alt+L</code> = fokus ke kotak Loncat (langsung ketik No. Akta / #record lalu tekan Enter). Empat tombol berdekatan (H-J-K-L) supaya gampang dijangkau satu tangan — alur berulang: Isi (J) → cek data manual → Next (K) → Isi lagi. Shortcut tidak aktif saat kursor sedang di pemilih file Excel.</p>
       </details>
     </div>
     <div id="cekResize" title="Tarik untuk memperbesar / memperkecil panel — tulisan ikut mengecil/membesar">↘</div>`;
@@ -833,23 +836,24 @@
   $('#cekJumpBtn').addEventListener('click', jumpToRecord);
   $('#cekJump').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToRecord(); } });
 
-  // v1.0.1 — Shortcut keyboard (Alt+huruf): Alt+I = Isi Noka Nosin,
-  // Alt+N = Next, Alt+P = Prev, Alt+L = fokus ke kotak Loncat (langsung
-  // ketik lalu Enter). Alt+huruf tidak mengetik karakter ke field, jadi
-  // shortcut boleh jalan dari mana saja — KECUALI saat focus sedang di
-  // pemilih file Excel (supaya tidak mengganggu dialog file).
+  // v1.0.1 — Shortcut keyboard (Alt+huruf): Alt+H = Prev, Alt+J = Isi
+  // Noka Nosin, Alt+K = Next, Alt+L = fokus ke kotak Loncat (langsung
+  // ketik lalu Enter). Klaster H-J-K-L berdekatan, gampang dijangkau satu
+  // tangan. Alt+huruf tidak mengetik karakter ke field, jadi shortcut boleh
+  // jalan dari mana saja — KECUALI saat focus sedang di pemilih file Excel
+  // (supaya tidak mengganggu dialog file).
   document.addEventListener('keydown', (e) => {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const t = e.target;
     if (t && t.tagName === 'INPUT' && t.type === 'file') return;
     const k = String(e.key || '').toLowerCase();
-    if (k === 'i') {
+    if (k === 'j') {
       e.preventDefault();
       if (!$('#cekFill').disabled) fillCekRecord();
-    } else if (k === 'n') {
+    } else if (k === 'k') {
       e.preventDefault();
       if (!$('#cekNext').disabled) goToRecord(1);
-    } else if (k === 'p') {
+    } else if (k === 'h') {
       e.preventDefault();
       if (!$('#cekPrev').disabled) goToRecord(-1);
     } else if (k === 'l') {
