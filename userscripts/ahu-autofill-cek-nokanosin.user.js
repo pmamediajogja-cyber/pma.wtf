@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AHU Autofill Cek Noka Nosin
 // @namespace    local.ahu-fidusia-autofill-ceknokanosin
-// @version      1.0.0
+// @version      1.0.1
 // @updateURL   https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill-cek-nokanosin.user.js
 // @downloadURL https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill-cek-nokanosin.user.js
 // @description  AHU Autofill Cek Noka Nosin: hanya mengisi No. Rangka + No. Mesin di form Pendaftaran AHU, lalu menyorot tombol "cek data" (tetap manual, tidak pernah diklik otomatis). Untuk cek NOKA/NOSIN sebelum penomoran akta. Tanpa submit/pembayaran otomatis.
@@ -14,6 +14,20 @@
 // @run-at       document-idle
 // ==/UserScript==
 
+// AHU Autofill Cek Noka Nosin v1.0.1 (2026-12-04, laporan user 15:40 WIB):
+// - Perbaikan Next: clear kini me-reset Kategori Obyek (parent + subtype)
+//   DENGAN dispatch change, supaya handler AHU (load_category) jalan dan
+//   field objek dinamis + teks status "Obyek Belum Terdaftar" ikut hilang.
+//   Sebelumnya reset diam-diam tanpa dispatch, jadi field + teks status
+//   record lama tertinggal di form. Fill berikutnya selalu memilih kategori
+//   dari awal lagi (parent "1 Obyek Berserial Nomor" + subtype "4 Kendaraan
+//   Roda Dua"). Ditambah pengaman clearObyekStatusText (dipanggil di akhir
+//   clear dan di awal fill) yang mengosongkan teks status "Obyek (Belum)
+//   Terdaftar" secara langsung.
+// - Shortcut keyboard (Alt+huruf, tidak bentrok dengan ketikan form):
+//   Alt+I = Isi Noka Nosin, Alt+N = Next, Alt+P = Prev, Alt+L = fokus ke
+//   kotak Loncat (langsung ketik lalu Enter). Tidak aktif saat focus di
+//   pemilih file Excel. Shortcut ditampilkan di title/label tombol + bantuan.
 // AHU Autofill Cek Noka Nosin v1.0.0 (2026-12-04, perintah user):
 // Varian ramping dari AHU Autofill — HANYA mengisi No. Rangka + No. Mesin
 // di form Pendaftaran AHU, untuk cek NOKA/NOSIN kontrak baru sebelum
@@ -43,7 +57,7 @@
     <div class="ahu-head">
       <div style="display:flex;align-items:center;gap:7px;min-width:0">
         <div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">✓</div>
-        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700;letter-spacing:0">AHU Autofill Cek Noka Nosin</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v1.0.0</div></div>
+        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700;letter-spacing:0">AHU Autofill Cek Noka Nosin</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v1.0.1</div></div>
       </div>
       <button type="button" id="cekMin" title="Minimalkan">−</button>
     </div>
@@ -56,7 +70,7 @@
       </label>
       <div style="display:flex;gap:6px">
         <input id="cekJump" type="text" placeholder="Loncat di batch ini: #record (#5) / No. Akta (80)" style="flex:1;min-width:0;padding:7px 9px;border:1px solid #374151;border-radius:9px;background:#0b1220;color:#f9fafb;font-size:12px">
-        <button type="button" id="cekJumpBtn" style="flex:none;padding:7px 12px">Loncat</button>
+        <button type="button" id="cekJumpBtn" title="Loncat (Alt+L)" style="flex:none;padding:7px 12px">Loncat (Alt+L)</button>
       </div>
       <label class="ahu-label">Pilih file Excel (.xlsx) <input id="cekCsvFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <div id="cekFileInfo">Belum ada file.</div>
@@ -68,11 +82,11 @@
         </select>
       </label>
       <div class="ahu-main-actions">
-        <button type="button" id="cekFill" disabled>Isi Noka Nosin</button>
+        <button type="button" id="cekFill" title="Isi Noka Nosin (Alt+I)" disabled>Isi Noka Nosin (Alt+I)</button>
       </div>
       <div class="ahu-nav-actions">
-        <button type="button" id="cekPrev" disabled>← Prev</button>
-        <button type="button" id="cekNext" disabled>Next →</button>
+        <button type="button" id="cekPrev" title="Record sebelumnya (Alt+P)" disabled>← Prev (Alt+P)</button>
+        <button type="button" id="cekNext" title="Record berikutnya (Alt+N)" disabled>Next → (Alt+N)</button>
       </div>
       <div id="cekProgress">Record 0 / 0</div>
       <div id="cekStatus" role="status">Menunggu file Excel.</div>
@@ -83,6 +97,7 @@
         <p>Excel: sheet DATA_FIDUSIA, baris header berisi ID teknis. Kolom yang dipakai: no_perjanjian, nm_pemberi, nm_debitur, request (batch, misal 04/12), tgl_kontrak, category[0][input][22] (No. Rangka), category[0][input][23] (No. Mesin). Kolom no_akta boleh kosong — cek NOKA/NOSIN dilakukan sebelum penomoran akta. Baris tanpa No. Perjanjian DAN tanpa No. Akta dibuang.</p>
         <p>Batch dipilih dari kolom request (REQ); Next/Prev dan Kotak Loncat HANYA bergerak di dalam batch yang dipilih. Ketik #N (misal #5) untuk record ke-N di batch ini; ketik No. Akta (misal 80) bila Excel-nya punya nomor akta. Untuk loncat bebas ke semua record, pilih dulu 'Semua record' di dropdown batch.</p>
         <p>Next/Prev/Loncat/ganti batch mengosongkan form AHU (kecuali Penerima Fidusia dan data notaris) supaya siap untuk data baru. Form baru diisi ulang hanya saat "Isi Noka Nosin" diklik. Setelah rangka/mesin terisi, klik tombol "cek data" di form AHU secara manual, periksa hasilnya, lalu Next ke record berikutnya.</p>
+        <p>Shortcut keyboard (Alt+huruf, bisa dipakai dari mana saja di halaman, tidak mengganggu ketikan di form): <code>Alt+I</code> = Isi Noka Nosin, <code>Alt+N</code> = Next, <code>Alt+P</code> = Prev, <code>Alt+L</code> = fokus ke kotak Loncat (langsung ketik No. Akta / #record lalu tekan Enter). Shortcut tidak aktif saat kursor sedang di pemilih file Excel.</p>
       </details>
     </div>
     <div id="cekResize" title="Tarik untuk memperbesar / memperkecil panel — tulisan ikut mengecil/membesar">↘</div>`;
@@ -505,6 +520,23 @@
     }
   }
 
+  // v1.0.1 — pengaman: bersihkan teks status hasil "cek data" record
+  // sebelumnya ("Obyek Belum Terdaftar" / "Obyek Terdaftar", teks hijau di
+  // bawah field No. Rangka dan No. Mesin). Hanya elemen yang teksnya PENDEK
+  // (< 60 karakter) yang dibersihkan, supaya container besar tidak ikut
+  // tersentuh. Dipanggil di akhir clear dan di awal fillCekRecord.
+  function clearObyekStatusText() {
+    const formEl = document.getElementById('form_daftar') || document;
+    for (const el of formEl.querySelectorAll('*')) {
+      if (el.children && el.children.length) continue; // hanya elemen daun (tanpa anak)
+      const t = String(el.textContent || '').trim();
+      if (!t || t.length >= 60) continue;
+      if (/obyek\s+(belum\s+)?terdaftar/i.test(t)) {
+        try { el.textContent = ''; } catch (e) {}
+      }
+    }
+  }
+
   // INTI SCRIPT INI — hanya mengisi 2 field: No. Rangka + No. Mesin.
   // Field lain TIDAK disentuh. Di akhir, tombol "cek data" disorot supaya
   // user mengkliknya secara manual. TIDAK PERNAH klik "cek data",
@@ -523,48 +555,50 @@
       return;
     }
     const failures = [], filled = [];
-    // 1) Cari field rangka/mesin; kalau belum ada, pilih kategori dulu.
+    // 0) Bersihkan dulu teks status "Obyek (Belum) Terdaftar" yang mungkin
+    // masih tertinggal dari cek record sebelumnya.
+    clearObyekStatusText();
+    // 1) SELALU mulai dari memilih Kategori Obyek (v1.0.1): clear saat Next
+    // me-reset kategori dengan dispatch, jadi field dinamis hilang dan
+    // pengisian HARUS memilih kategori dari awal lagi. Jangan lewati langkah
+    // ini walau field rangka/mesin kebetulan masih ada di DOM.
     // Bagian E: select[-1]: 1 = Obyek Berserial Nomor; select[1]: 4 = Kendaraan Roda Dua.
     // load_category() membuat field dinamis, jadi pilih parent dulu dan tunggu.
-    let rangkaEls = findControls('category[0][input][22]');
-    let mesinEls = findControls('category[0][input][23]');
-    if (!rangkaEls.length || !mesinEls.length) {
-      const categorySelects = [...form.querySelectorAll('select')].filter(el => /^category\[\d+\]\[select\]\[-1\]$/.test(el.name || ''));
-      let categoryChosen = false;
-      let activeCategoryIndex = '0';
-      for (const sel of categorySelects) {
-        const m = (sel.name || '').match(/^category\[(\d+)\]/);
-        if (m) activeCategoryIndex = m[1];
-        if ([...sel.options].some(o => o.value === '1' && /obyek berserial nomor/i.test(o.textContent || ''))) {
-          // Scroll dropdown kategori ke layar supaya terlihat dipilih.
+    let categoryChosen = false;
+    let activeCategoryIndex = '0';
+    const categorySelects = [...form.querySelectorAll('select')].filter(el => /^category\[\d+\]\[select\]\[-1\]$/.test(el.name || ''));
+    for (const sel of categorySelects) {
+      const m = (sel.name || '').match(/^category\[(\d+)\]/);
+      if (m) activeCategoryIndex = m[1];
+      if ([...sel.options].some(o => o.value === '1' && /obyek berserial nomor/i.test(o.textContent || ''))) {
+        // Scroll dropdown kategori ke layar supaya terlihat dipilih.
+        await scrollToField(sel);
+        sel.value = '1';
+        dispatch(sel);
+        categoryChosen = true;
+        await sleep(1100);
+        break;
+      }
+    }
+    if (categoryChosen) {
+      const subtypeSelects = [...form.querySelectorAll('select')].filter(el => {
+        const m = (el.name || '').match(/^category\[(\d+)\]\[select\]\[1\]$/);
+        return !!m && m[1] === activeCategoryIndex;
+      });
+      for (const sel of subtypeSelects) {
+        if ([...sel.options].some(o => o.value === '4' && /kendaraan roda dua/i.test(o.textContent || ''))) {
+          // Scroll dropdown sub-kategori ke layar supaya terlihat dipilih.
           await scrollToField(sel);
-          sel.value = '1';
+          sel.value = '4';
           dispatch(sel);
-          categoryChosen = true;
-          await sleep(1100);
+          await sleep(1200);
           break;
         }
       }
-      if (categoryChosen) {
-        const subtypeSelects = [...form.querySelectorAll('select')].filter(el => {
-          const m = (el.name || '').match(/^category\[(\d+)\]\[select\]\[1\]$/);
-          return !!m && m[1] === activeCategoryIndex;
-        });
-        for (const sel of subtypeSelects) {
-          if ([...sel.options].some(o => o.value === '4' && /kendaraan roda dua/i.test(o.textContent || ''))) {
-            // Scroll dropdown sub-kategori ke layar supaya terlihat dipilih.
-            await scrollToField(sel);
-            sel.value = '4';
-            dispatch(sel);
-            await sleep(1200);
-            break;
-          }
-        }
-      }
-      if (!categoryChosen) failures.push('Bagian E: kategori Obyek Berserial Nomor tidak ditemukan; periksa dropdown kategori AHU.');
-      rangkaEls = findControls('category[0][input][22]');
-      mesinEls = findControls('category[0][input][23]');
     }
+    if (!categoryChosen) failures.push('Bagian E: kategori Obyek Berserial Nomor tidak ditemukan; periksa dropdown kategori AHU.');
+    const rangkaEls = findControls('category[0][input][22]');
+    const mesinEls = findControls('category[0][input][23]');
     // 2) Isi No. Rangka (category[][input][22]).
     if (!rangkaVal) {
       failures.push('No. Rangka kosong di Excel (category[0][input][22]).');
@@ -663,12 +697,14 @@
   // supaya rangka/mesin lama tidak tertinggal dan dikira data record baru.
   // Form baru diisi ulang hanya saat 'Isi Noka Nosin' diklik (tidak ada submit
   // otomatis di langkah ini).
-  const clearPemberiFormForNext = () => {
-    // RINGAN: reset nilai diam-diam, tanpa dispatch/change.
-    // Alasan: dispatch change di select wilayah/kategori memicu handler AHU
-    // (AJAX loadData, load_category) yang membuat Next terasa berat dan
-    // repaint panel tertunda. Pengisian berikutnya memakai dispatch-nya
-    // sendiri, jadi clear tidak perlu memicu handler AHU sama sekali.
+  const clearPemberiFormForNext = async () => {
+    // v1.0.1: Kategori Obyek di-reset DENGAN dispatch change, supaya handler
+    // AHU (load_category) jalan dan field objek dinamis (Merk/Tipe/Rangka/
+    // Mesin/Bukti/Nilai) beserta teks status "Obyek Belum Terdaftar" ikut
+    // hilang — Next kembali ke awal (memilih Kategori Obyek), form benar-benar
+    // bersih. Sebelumnya reset diam-diam tanpa dispatch, jadi field + teks
+    // status record lama tertinggal. Select LAIN tetap di-reset diam-diam
+    // supaya Next tetap ringan.
     // Hanya field yang benar-benar terisi yang disentuh.
     const formEl = document.getElementById('form_daftar') || document;
     const isProtected = (el) => {
@@ -680,6 +716,19 @@
       return key.includes('penerima') || key.includes('notaris') || key.includes('kedudukan') ||
         key.includes('flag_hutang') || el.id === 'agree';
     };
+    // v1.0.1: select kategori objek (parent [-1] + subtype [1]) — reset
+    // DENGAN dispatch supaya load_category AHU jalan dan field dinamis
+    // beserta teks status ikut terhapus.
+    const isCategorySelect = (el) => /^category\[\d+\]\[select\]\[(?:-1|1)\]$/.test(el.name || '');
+    for (const sel of formEl.querySelectorAll('select')) {
+      if (isProtected(sel) || !isCategorySelect(sel)) continue;
+      if (sel.value === '' && sel.selectedIndex <= 0) continue;
+      sel.value = '';
+      sel.selectedIndex = 0;
+      dispatch(sel);
+    }
+    // Beri handler AHU waktu untuk menghapus field dinamis + teks status.
+    await sleep(300);
     for (const el of formEl.querySelectorAll('input, textarea')) {
       if (isProtected(el)) continue;
       if (el.type === 'radio' || el.type === 'checkbox') {
@@ -699,7 +748,7 @@
       } catch (e) {}
     }
     for (const sel of formEl.querySelectorAll('select')) {
-      if (isProtected(sel)) continue;
+      if (isProtected(sel) || isCategorySelect(sel)) continue;
       if (sel.value === '' || sel.selectedIndex <= 0) continue;
       sel.value = '';
       sel.selectedIndex = 0;
@@ -708,10 +757,13 @@
       try { sp.textContent = ''; } catch (e) {}
       try { if (sp.id === 'RpText' || sp.id === 'RpText2' || sp.classList.contains('RpText2')) sp.innerHTML = ''; } catch (e) {}
     }
+    // v1.0.1: pengaman — bersihkan teks status "Obyek (Belum) Terdaftar"
+    // secara langsung, bila masih lolos setelah dispatch kategori.
+    clearObyekStatusText();
   };
   // Nomor panel di-update DULU, baru form dikosongkan, supaya klik
   // langsung terlihat di panel dan tidak terasa 'tidak masuk' lalu diklik lagi.
-  const goToRecord = (delta) => {
+  const goToRecord = async (delta) => {
     // Next/Prev hanya bergerak di dalam batch yang dipilih.
     const idxs = batchIndices();
     const pos = idxs.indexOf(state.index);
@@ -720,14 +772,14 @@
     state.index = idxs[nextPos];
     update();
     status('Record dipilih, form dikosongkan (kecuali Penerima Fidusia dan data notaris). Klik "Isi Noka Nosin" untuk memuat record ini.');
-    clearPemberiFormForNext();
+    await clearPemberiFormForNext();
   };
   // Kotak Loncat — TERKUNCI di batch yang dipilih.
   // Ketik #N (cth #5) -> record ke-N di dalam batch yang dipilih.
   // Ketik No. Akta (cth 80) -> cari HANYA di batch yang dipilih; bila tidak
   // ada di batch itu, loncat GAGAL dan batch TIDAK berubah (tidak pindah ke
   // batch lain). Untuk loncat bebas, pilih dulu 'Semua record' di dropdown batch.
-  const jumpToRecord = () => {
+  const jumpToRecord = async () => {
     const input = document.querySelector('#cekJump');
     if (!input) return;
     const q = String(input.value || '').trim();
@@ -761,12 +813,12 @@
     const row = state.rows[target] || {};
     const pos = idxs.indexOf(target);
     status(`Loncat ke record ${pos + 1} / ${idxs.length} di batch ${batchLabel} (No. Akta ${row.no_akta || '—'}). Klik "Isi Noka Nosin" untuk memuat record ini.`);
-    clearPemberiFormForNext();
+    await clearPemberiFormForNext();
   };
   $('#cekPrev').addEventListener('click', () => goToRecord(-1));
   $('#cekNext').addEventListener('click', () => goToRecord(1));
   // Ganti batch -> loncat ke record pertama batch itu.
-  $('#cekBatch').addEventListener('change', () => {
+  $('#cekBatch').addEventListener('change', async () => {
     const sel = document.querySelector('#cekBatch');
     state.batchKey = sel ? sel.value : '';
     const idxs = batchIndices();
@@ -775,11 +827,37 @@
     update();
     const b = state.batches.find(x => x.key === state.batchKey);
     status(b ? `Batch ${b.label} dipilih (${b.indices.length} record). Record pertama batch ini sudah dipilih.` : `Semua record dipilih (${state.rows.length} record).`);
-    clearPemberiFormForNext();
+    await clearPemberiFormForNext();
   });
   // Kotak Loncat (tombol + Enter).
   $('#cekJumpBtn').addEventListener('click', jumpToRecord);
   $('#cekJump').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToRecord(); } });
+
+  // v1.0.1 — Shortcut keyboard (Alt+huruf): Alt+I = Isi Noka Nosin,
+  // Alt+N = Next, Alt+P = Prev, Alt+L = fokus ke kotak Loncat (langsung
+  // ketik lalu Enter). Alt+huruf tidak mengetik karakter ke field, jadi
+  // shortcut boleh jalan dari mana saja — KECUALI saat focus sedang di
+  // pemilih file Excel (supaya tidak mengganggu dialog file).
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'file') return;
+    const k = String(e.key || '').toLowerCase();
+    if (k === 'i') {
+      e.preventDefault();
+      if (!$('#cekFill').disabled) fillCekRecord();
+    } else if (k === 'n') {
+      e.preventDefault();
+      if (!$('#cekNext').disabled) goToRecord(1);
+    } else if (k === 'p') {
+      e.preventDefault();
+      if (!$('#cekPrev').disabled) goToRecord(-1);
+    } else if (k === 'l') {
+      e.preventDefault();
+      const jump = document.querySelector('#cekJump');
+      if (jump) { jump.focus(); jump.select(); }
+    }
+  });
 
   $('#cekMin').addEventListener('click', () => {
     const body = $('#cekBody');
