@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-atas-awan-mangunan',
+    brand: 'SENJA DI ATAS AWAN MANGUNAN',
+    niche: 'MANGUNAN VOL. 01 art print',
+    tagline: 'Lautan awan di bawah lereng Mangunan saat senja jingga.',
+    signs:
+      'Poster = lautan awan di bawah lereng Mangunan saat senja jingga, matahari terbenam, hutan pinus; Frame mockup = hallway, thin light wooden frame, bench and plant below',
+    image: 'https://drive.google.com/thumbnail?id=19KEsGHCBbsBTl21Bd87HUNgGfAnH5Cc0&sz=w1080',
+    date: '05 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'gapura-di-taman-sari',
     brand: 'GAPURA DI TAMAN SARI',
     niche: 'TAMAN SARI VOL. 01 art print',
