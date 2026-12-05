@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'kabut-di-mangunan',
+    brand: 'KABUT DI MANGUNAN',
+    niche: 'MANGUNAN VOL. 01 art print',
+    tagline: 'Hutan pinus Mangunan diselimuti kabut, jalan tanah di tengah.',
+    signs:
+      'Poster = hutan pinus Mangunan diselimuti kabut, jalan tanah di tengah; Frame mockup = living room',
+    image: 'https://drive.google.com/thumbnail?id=1daBIvdLeIX8PZ9nGI5kd7xEuYGYHN5eZ&sz=w1080',
+    date: '05 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-hutan-pinus-mangunan',
     brand: 'PAGI DI HUTAN PINUS MANGUNAN',
     niche: 'MANGUNAN VOL. 01 art print',
