@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'malam-di-bukit-bintang',
+    brand: 'MALAM DI BUKIT BINTANG',
+    niche: 'BUKIT BINTANG VOL. 01 art print',
+    tagline: 'Lampu kota Jogja berkelip dari Bukit Bintang di malam hari.',
+    signs:
+      'Poster = city lights twinkling below the dark hilltop, lantern-lit path and starry sky; Frame mockup = cozy bedroom wall',
+    image: 'https://drive.google.com/thumbnail?id=1nbppif01XPVPAjQ_iOblLkqsjQI7jefv&sz=w1080',
+    date: '06 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'kabut-di-mangunan',
     brand: 'KABUT DI MANGUNAN',
     niche: 'MANGUNAN VOL. 01 art print',
