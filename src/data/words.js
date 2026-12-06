@@ -4,6 +4,14 @@
 // new word post to the 'PMA.WTF - Brand Logos' folder and prepends an entry here.
 const words = [
   {
+    id: 'kalau-capek-istirahat-bukan-berhenti',
+    quote: 'KALAU CAPEK, ISTIRAHAT BUKAN BERHENTI',
+    lang: 'ID',
+    image: 'https://drive.google.com/thumbnail?id=1eyCV6b22J9V-XX9CGmEo4hTD0yyI5WTd&sz=w1080',
+    date: '06 Dec 2026',
+    instagram: 'https://www.instagram.com/_tugelanboto_/',
+  },
+  {
     id: 'silent-steps-loud-arrival',
     quote: 'SILENT STEPS. LOUD ARRIVAL.',
     lang: 'EN',
