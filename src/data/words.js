@@ -4,6 +4,14 @@
 // new word post to the 'PMA.WTF - Brand Logos' folder and prepends an entry here.
 const words = [
   {
+    id: 'silent-steps-loud-arrival',
+    quote: 'SILENT STEPS. LOUD ARRIVAL.',
+    lang: 'EN',
+    image: 'https://drive.google.com/thumbnail?id=1-5ZehdDtPP5EA29HrJm2GAJIDi64ahuO&sz=w1080',
+    date: '06 Dec 2026',
+    instagram: 'https://www.instagram.com/_tugelanboto_/',
+  },
+  {
     id: 'keep-going-the-city-is-watching',
     quote: 'KEEP GOING. THE CITY IS WATCHING.',
     lang: 'EN',
