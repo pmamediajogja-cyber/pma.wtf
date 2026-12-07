@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'gapura-ratu-boko',
+    brand: 'GAPURA RATU BOKO',
+    niche: 'RATU BOKO VOL. 01 art print',
+    tagline: 'Gapura batu kuno Ratu Boko, rerumputan kering dan langit biru pucat.',
+    signs:
+      'Poster = gapura batu kuno Ratu Boko, rerumputan kering dan langit biru pucat; Frame mockup = artist studio',
+    image: 'https://drive.google.com/thumbnail?id=10dPPd0cDTuKcaVBvZ0pckhGMToE6EDRg&sz=w1080',
+    date: '07 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-ratu-boko',
     brand: 'SENJA DI RATU BOKO',
     niche: 'RATU BOKO VOL. 01 art print',
