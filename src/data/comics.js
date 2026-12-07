@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 93',
+    title: 'BENSIN HABIS DI TENGAH JALAN',
+    premise: 'bro naik caferacer, bensin habis di tengah jalan — dorong motor 1 kilo ke pom bensin, sampai sana sadar dompet ketinggalan di rumah, akhirnya pasrah duduk di trotoar',
+    date: '07 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1sbuXXUoa7tTlVG1lCcOcwH0H6CzWTs5v&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1bCZcQ0_Kv5QgL6wImETB2_rnwaJIXOGs&sz=w1080',
+      'https://drive.google.com/thumbnail?id=16zudFDZ1s0q_8rgEMh705KGP39giEpbw&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 92',
     title: 'GOL PAS LAGI PIPIS',
     premise: 'Bro nonton bola, kebelet pipis pas menit 89, gol terjadi saat dia di kamar mandi.',
