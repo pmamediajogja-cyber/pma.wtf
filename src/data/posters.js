@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-ratu-boko',
+    brand: 'SENJA DI RATU BOKO',
+    niche: 'RATU BOKO VOL. 01 art print',
+    tagline: 'Gerbang batu Ratu Boko di ujung senja, langit jingga di atas dataran Prambanan.',
+    signs:
+      'Poster = gerbang batu Ratu Boko di ujung senja, langit jingga di atas dataran Prambanan; Frame mockup = hallway',
+    image: 'https://drive.google.com/thumbnail?id=1HzuaZfonTt9ECkWQ4RMOdEEGTqSbTt7J&sz=w1080',
+    date: '07 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'malam-di-bukit-bintang',
     brand: 'MALAM DI BUKIT BINTANG',
     niche: 'BUKIT BINTANG VOL. 01 art print',
