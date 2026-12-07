@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AHU Autofill Cek Noka Nosin
 // @namespace    local.ahu-fidusia-autofill-ceknokanosin
-// @version      1.0.1
+// @version      1.0.2
 // @updateURL   https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill-cek-nokanosin.user.js
 // @downloadURL https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill-cek-nokanosin.user.js
 // @description  AHU Autofill Cek Noka Nosin: hanya mengisi No. Rangka + No. Mesin di form Pendaftaran AHU, lalu menyorot tombol "cek data" (tetap manual, tidak pernah diklik otomatis). Untuk cek NOKA/NOSIN sebelum penomoran akta. Tanpa submit/pembayaran otomatis.
@@ -14,6 +14,19 @@
 // @run-at       document-idle
 // ==/UserScript==
 
+// AHU Autofill Cek Noka Nosin v1.0.2 (2026-12-07, laporan user 08:28 WIB):
+// - Sheet CEK_NOKA_NOSIN diutamakan: tab cek pindah 5 Des dari MASTER ke
+//   Template, jadi export Template lengkap kini berisi sheet DATA_FIDUSIA
+//   (357 record pendaftaran online) DAN CEK_NOKA_NOSIN (20 kontrak yang
+//   memang mau dicek). v1.0.1 selalu memilih DATA_FIDUSIA, sehingga user
+//   malah dapat template online. Kini urutan: CEK_NOKA_NOSIN >
+//   DATA_FIDUSIA > sheet pertama. Kolom tab CEK_NOKA_NOSIN (label Bahasa
+//   Indonesia: No Akta, Id Kontrak, Nama Customer, Nama BPKB, Jenis, Tipe,
+//   No Rangka, No Mesin, Tgl Kontrak) dinormalisasi ke kunci internal
+//   (no_akta, no_perjanjian, nm_pemberi, nm_debitur, category[0][input][22],
+//   category[0][input][23], tgl_kontrak); nm_debitur hanya diisi bila
+//   Nama BPKB beda dari Nama Customer. Header tab CEK ikut dihitung dalam
+//   deteksi baris header. File DATA_FIDUSIA lama tetap jalan tanpa berubah.
 // AHU Autofill Cek Noka Nosin v1.0.1 (2026-12-04, laporan user 15:40 WIB):
 // - Perbaikan Next: clear kini me-reset Kategori Obyek (parent + subtype)
 //   DENGAN dispatch change, supaya handler AHU (load_category) jalan dan
@@ -59,7 +72,7 @@
     <div class="ahu-head">
       <div style="display:flex;align-items:center;gap:7px;min-width:0">
         <div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">✓</div>
-        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700;letter-spacing:0">AHU Autofill Cek Noka Nosin</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v1.0.1</div></div>
+        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700;letter-spacing:0">AHU Autofill Cek Noka Nosin</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v1.0.2</div></div>
       </div>
       <button type="button" id="cekMin" title="Minimalkan">−</button>
     </div>
@@ -96,7 +109,7 @@
         <summary>Format Excel dan batasan</summary>
         <p>Panel bisa digeser (tarik header) dan diperbesar/diperkecil (tarik grip ↘ di sudut kanan-bawah) — tulisan dan kotak ikut mengecil/membesar; posisi dan ukuran tersimpan otomatis.</p>
         <p>Script ini HANYA mengisi No. Rangka dan No. Mesin di form Pendaftaran AHU, lalu menyorot tombol "cek data" supaya user bisa mengkliknya secara manual. Script TIDAK PERNAH mengklik "cek data", tidak menekan Simpan, tidak submit, dan tidak membayar. Field lain (pemberi, debitur, wilayah, penerima, notaris) TIDAK disentuh sama sekali.</p>
-        <p>Excel: sheet DATA_FIDUSIA, baris header berisi ID teknis. Kolom yang dipakai: no_perjanjian, nm_pemberi, nm_debitur, request (batch, misal 04/12), tgl_kontrak, category[0][input][22] (No. Rangka), category[0][input][23] (No. Mesin). Kolom no_akta boleh kosong — cek NOKA/NOSIN dilakukan sebelum penomoran akta. Baris tanpa No. Perjanjian DAN tanpa No. Akta dibuang.</p>
+        <p>Excel: sheet <b>CEK_NOKA_NOSIN</b> diutamakan (tab cek di Template), lalu DATA_FIDUSIA. Format CEK_NOKA_NOSIN: No Akta, Id Kontrak, Nama Customer, Nama BPKB, Jenis, Tipe, No Rangka, No Mesin, No Polisi, Tgl Kontrak. Format DATA_FIDUSIA: baris header berisi ID teknis; kolom yang dipakai no_perjanjian, nm_pemberi, nm_debitur, request (batch, misal 04/12), tgl_kontrak, category[0][input][22] (No. Rangka), category[0][input][23] (No. Mesin). Kolom no_akta boleh kosong — cek NOKA/NOSIN dilakukan sebelum penomoran akta. Baris tanpa No. Perjanjian DAN tanpa No. Akta dibuang.</p>
         <p>Batch dipilih dari kolom request (REQ); Next/Prev dan Kotak Loncat HANYA bergerak di dalam batch yang dipilih. Ketik #N (misal #5) untuk record ke-N di batch ini; ketik No. Akta (misal 80) bila Excel-nya punya nomor akta. Untuk loncat bebas ke semua record, pilih dulu 'Semua record' di dropdown batch.</p>
         <p>Next/Prev/Loncat/ganti batch mengosongkan form AHU (kecuali Penerima Fidusia dan data notaris) supaya siap untuk data baru. Form baru diisi ulang hanya saat "Isi Noka Nosin" diklik. Setelah rangka/mesin terisi, klik tombol "cek data" di form AHU secara manual, periksa hasilnya, lalu Next ke record berikutnya.</p>
         <p>Shortcut keyboard (Alt+huruf, bisa dipakai dari mana saja di halaman, tidak mengganggu ketikan di form): <code>Alt+A</code> = Prev, <code>Alt+S</code> = Isi Noka Nosin, <code>Alt+D</code> = Next, <code>Alt+F</code> = fokus ke kotak Loncat (langsung ketik No. Akta / #record lalu tekan Enter). Empat tombol berdekatan di home row kiri (A-S-D-F) supaya gampang dijangkau satu tangan kiri — alur berulang: Isi (S) → cek data manual → Next (D) → Isi lagi. Shortcut tidak aktif saat kursor sedang di pemilih file Excel.</p>
@@ -643,7 +656,12 @@
       const buffer = await file.arrayBuffer();
       const workbook = XLSX.read(buffer, { type: 'array', cellDates: false });
       if (!workbook.SheetNames.length) throw new Error('Workbook Excel tidak memiliki sheet.');
-      const sheetName = workbook.SheetNames.includes('DATA_FIDUSIA') ? 'DATA_FIDUSIA' : workbook.SheetNames[0];
+      // v1.0.2: CEK_NOKA_NOSIN diutamakan — tab cek kini tinggal di Template
+      // (pindah 5 Des dari MASTER). Kalau file yang dimuat adalah export
+      // Template lengkap, sheet DATA_FIDUSIA berisi 357 record pendaftaran
+      // online; CEK_NOKA_NOSIN berisi 20 kontrak yang memang mau dicek.
+      const sheetName = workbook.SheetNames.includes('CEK_NOKA_NOSIN') ? 'CEK_NOKA_NOSIN'
+        : workbook.SheetNames.includes('DATA_FIDUSIA') ? 'DATA_FIDUSIA' : workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
       const parsed = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, defval: '' });
       const cleanRows = parsed.filter(r => Array.isArray(r) && r.some(v => String(v ?? '').trim() !== ''));
@@ -657,11 +675,18 @@
         'tgl_jangka_waktu', 'tgl_jangka_waktu_akhir', 'nm_pemberi',
         'nik_npwp_pemberi', 'pokok_dasar', 'penjaminan'
       ]);
+      // v1.0.2: label kolom tab CEK_NOKA_NOSIN (Template) — header Bahasa
+      // Indonesia, bukan ID teknis. Ikut dihitung supaya baris header
+      // terdeteksi walau sheet diawali baris judul.
+      const cekKeys = new Set([
+        'No Akta', 'Id Kontrak', 'Nama Customer', 'Nama BPKB', 'Jenis', 'Tipe',
+        'No Rangka', 'No Mesin', 'No Polisi', 'Tgl Kontrak', 'Hasil Cek', 'Tgl Cek'
+      ]);
       let headerIndex = -1;
       let bestScore = 0;
       cleanRows.forEach((row, index) => {
         const values = row.map(v => String(v ?? '').trim());
-        const score = values.filter(v => technicalKeys.has(v) || /^category\[0\]\[(?:input|select)\]\[.+\]$/.test(v)).length;
+        const score = values.filter(v => technicalKeys.has(v) || cekKeys.has(v) || /^category\[0\]\[(?:input|select)\]\[.+\]$/.test(v)).length;
         if (score > bestScore) { bestScore = score; headerIndex = index; }
       });
       // Backward compatibility: template satu baris header atau dua baris header
@@ -678,6 +703,28 @@
         .map(cells => Object.fromEntries(state.headers
           .map((h, i) => [h, String(cells[i] ?? '').trim()])
           .filter(([h]) => h)))
+        // v1.0.2: normalisasi format tab CEK_NOKA_NOSIN (Template) ke kunci
+        // internal yang dipakai script. Format DATA_FIDUSIA sudah memakai
+        // kunci ini langsung, jadi tidak berubah apa-apa untuk file lama.
+        .map(row => {
+          if (row['Id Kontrak'] === undefined && row['Nama BPKB'] === undefined) return row;
+          const pemberi = String(row['Nama BPKB'] || '').trim();
+          const customer = String(row['Nama Customer'] || '').trim();
+          return {
+            ...row,
+            no_akta: String(row['No Akta'] || '').trim(),
+            no_perjanjian: String(row['Id Kontrak'] || '').trim(),
+            nm_pemberi: pemberi,
+            // nm_debitur hanya diisi bila pemberi (BPKB) beda dari customer;
+            // sama orang → dikosongkan (aturan UU 42/1999).
+            nm_debitur: (customer && customer !== pemberi) ? customer : '',
+            tgl_kontrak: String(row['Tgl Kontrak'] || '').trim(),
+            'category[0][input][13]': String(row['Jenis'] || '').trim(),
+            'category[0][input][14]': String(row['Tipe'] || '').trim(),
+            'category[0][input][22]': String(row['No Rangka'] || '').trim(),
+            'category[0][input][23]': String(row['No Mesin'] || '').trim(),
+          };
+        })
         // Buang baris nyasar (tanpa No. Akta DAN tanpa No. Perjanjian —
         // bukan record fidusia, mis. sisa edit yang hanya berisi satu kolom).
         .filter(row => String(row.no_akta || '').trim() !== '' || String(row.no_perjanjian || '').trim() !== '');
