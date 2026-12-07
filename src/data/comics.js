@@ -5,6 +5,30 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 92',
+    title: 'GOL PAS LAGI PIPIS',
+    premise: 'Bro nonton bola, kebelet pipis pas menit 89, gol terjadi saat dia di kamar mandi.',
+    date: '07 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=109X7zfcksbP0f854jvwvJ4G4Vyt6Sg4f&sz=w1080',
+      'https://drive.google.com/thumbnail?id=18i1Q1pzV5Uz0CYSooQx7pAo5pxKm_Mag&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1bekojyOlLb8Nvf8lhn8bjkLWdzOxQz4L&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 91',
+    title: 'KERAN MATI PAS SABUNAN',
+    premise: 'bro mandi pagi, badan udah penuh sabun, keran air mati — ngomong sama keran, nampung tetesan pakai ember, akhirnya mandi pakai air galon',
+    date: '06 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1PW6riinKwEkQuIFxDVOukUZc5V3fZ1EL&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1E1PNjhHKYRpa960kYJIJsDk-z8ap-Vgg&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1UygC9yiABLzXlHStostvHdj7hJMBLXO3&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 90',
     title: 'STANDAR SAMPING',
     premise: 'Bro starter motor nggak nyala sampai sadar standar samping masih turun.',
