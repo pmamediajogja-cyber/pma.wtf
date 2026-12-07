@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-boko',
+    brand: 'PAGI DI BOKO',
+    niche: 'RATU BOKO VOL. 01 art print',
+    tagline: 'Kabut pagi menyelimuti teras batu Ratu Boko, matahari terbit dari timur.',
+    signs:
+      'Poster = kabut pagi di teras batu Ratu Boko, matahari terbit dari timur; Frame mockup = living room',
+    image: 'https://drive.google.com/thumbnail?id=1ktzYo9rqajO8cvB0Z_-qFYEmsxESKzQW&sz=w1080',
+    date: '07 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'gapura-ratu-boko',
     brand: 'GAPURA RATU BOKO',
     niche: 'RATU BOKO VOL. 01 art print',
