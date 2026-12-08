@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-kota-gede',
+    brand: 'PAGI DI KOTA GEDE',
+    niche: 'KOTA GEDE VOL. 01 art print',
+    tagline: 'Gang sempit Kota Gede di pagi hari, dinding bata tua dan atap genteng.',
+    signs:
+      'Poster = gang sempit Kota Gede pagi hari, dinding bata tua dan atap genteng; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1DnPuK4d41ipvWom4CokATDw5sZS4PTno&sz=w1080',
+    date: '08 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-boko',
     brand: 'PAGI DI BOKO',
     niche: 'RATU BOKO VOL. 01 art print',
