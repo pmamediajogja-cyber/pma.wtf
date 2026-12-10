@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 95',
+    title: 'GEMINI BERAKHIR',
+    premise: 'Bro mau nanya ke Gemini, ternyata Gemininya sudah berakhir karena storage Google penuh (540 GB dari kuota 400 GB); hapus satu file kecil cuma bebas 2 MB, tak tega hapus video kenangan, akhirnya langganan AI Plus 400 GB cuma bayar Rp10.000 pakai voucher — tetap penuh juga.',
+    date: '10 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=17UpzcIL7GMkSVIhxT0l0siZSYnOXa757&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1EqwEgT3w98sraiGAzS6xGf4hE8TGA4g7&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1kEJPXglNbdBYRPpgSPrgRuQl2C8pN9UE&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 93',
     title: 'BENSIN HABIS DI TENGAH JALAN',
     premise: 'bro naik caferacer, bensin habis di tengah jalan — dorong motor 1 kilo ke pom bensin, sampai sana sadar dompet ketinggalan di rumah, akhirnya pasrah duduk di trotoar',
