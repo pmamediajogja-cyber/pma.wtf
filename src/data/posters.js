@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-embung-nglanggeran',
+    brand: 'SENJA DI EMBUNG NGLANGGERAN',
+    niche: 'NGLANGGERAN VOL. 01 art print',
+    tagline: 'Embung tenang memantulkan langit jingga, siluet bukit purba di kejauhan.',
+    signs:
+      'Poster = sunset over a calm reservoir, ancient hills in the distance; Frame mockup = bedroom wall',
+    image: 'https://drive.google.com/thumbnail?id=1gixO11v32NDOe8VVGeCqt9zSTk_2j3KX&sz=w1080',
+    date: '10 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-nglanggeran',
     brand: 'PAGI DI NGLANGGERAN',
     niche: 'NGLANGGERAN VOL. 01 art print',
