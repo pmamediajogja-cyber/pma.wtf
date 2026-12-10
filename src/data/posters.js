@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-nglanggeran',
+    brand: 'PAGI DI NGLANGGERAN',
+    niche: 'NGLANGGERAN VOL. 01 art print',
+    tagline: 'Matahari terbit di atas batuan purba Nglanggeran, kabut tipis di lembah Gunungkidul.',
+    signs:
+      'Poster = matahari terbit di atas batuan purba, kabut tipis di lembah Gunungkidul; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1q8naI8z5BAuZOMyKQVYs0Lt9vM5q_ybW&sz=w1080',
+    date: '10 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-kota-gede',
     brand: 'PAGI DI KOTA GEDE',
     niche: 'KOTA GEDE VOL. 01 art print',
