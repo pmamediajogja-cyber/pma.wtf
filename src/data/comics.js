@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 96',
+    title: 'KEHUJANAN',
+    premise: 'Bro keluar rumah pas langit cerah, pede nggak bawa jas hujan karena deket doang, di tengah jalan hujan deras tiba-tiba, neduh di bawah pohon kecil malah makin deras, nyerah jalan terus basah kuyup, sampai rumah hujan berhenti dan matahari keluar.',
+    date: '11 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1of_ilZsg83qRJIpb66SmFC8QqKT2ACM8&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1CRcyeGwk_gkShNl1aLRBB14uvWzWC7Za&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1dML2Yc30uQD1gEtGxF_Lu1OfXps38s2M&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 95',
     title: 'GEMINI BERAKHIR',
     premise: 'Bro mau nanya ke Gemini, ternyata Gemininya sudah berakhir karena storage Google penuh (540 GB dari kuota 400 GB); hapus satu file kecil cuma bebas 2 MB, tak tega hapus video kenangan, akhirnya langganan AI Plus 400 GB cuma bayar Rp10.000 pakai voucher — tetap penuh juga.',
