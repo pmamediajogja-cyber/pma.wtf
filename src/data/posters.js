@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'malam-di-nglanggeran',
+    brand: 'MALAM DI NGLANGGERAN',
+    niche: 'NGLANGGERAN VOL. 01 art print',
+    tagline: 'Langit bertabur bintang di atas batuan purba, lampu desa berkelip di bawah.',
+    signs:
+      'Poster = malam berbintang di atas batuan purba Nglanggeran; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1FY-x_40sBRE_skMTFSocv937_wkxMJxt&sz=w1080',
+    date: '10 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-embung-nglanggeran',
     brand: 'SENJA DI EMBUNG NGLANGGERAN',
     niche: 'NGLANGGERAN VOL. 01 art print',
