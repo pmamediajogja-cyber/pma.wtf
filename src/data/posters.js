@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-sambisari',
+    brand: 'PAGI DI SAMBISARI',
+    niche: 'SAMBISARI VOL. 01 art print',
+    tagline: 'Kabut pagi di pelataran Candi Sambisari, batu candi kuno muncul dari bawah tanah.',
+    signs:
+      'Poster = kabut pagi dan candi kuno yang muncul dari bawah tanah; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1xcTg-g3u-XhhJXX7DM2tldPwPScZQrvV&sz=w1080',
+    date: '11 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'malam-di-nglanggeran',
     brand: 'MALAM DI NGLANGGERAN',
     niche: 'NGLANGGERAN VOL. 01 art print',
