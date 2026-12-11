@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 97',
+    title: 'MOTOR DI BENGKEL',
+    premise: 'Motor bro lagi di bengkel dimodifikasi, jadi ke mana-mana jalan kaki — ditawari bonceng ditolak gengsi karena deket, ternyata jauh dan ngos-ngosan.',
+    date: '11 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=11VoAei-dB2v3_rjYUwuWIa5t51j8mjED&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1nmaLcnGvTI2qwq_rdzmYFnfQFE_oVDxe&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1l-TaP4PXtp524qfXEh3He9E9ZhU5WmZ1&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 96',
     title: 'KEHUJANAN',
     premise: 'Bro keluar rumah pas langit cerah, pede nggak bawa jas hujan karena deket doang, di tengah jalan hujan deras tiba-tiba, neduh di bawah pohon kecil malah makin deras, nyerah jalan terus basah kuyup, sampai rumah hujan berhenti dan matahari keluar.',
