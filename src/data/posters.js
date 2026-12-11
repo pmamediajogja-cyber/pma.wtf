@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'candi-di-bawah-tanah',
+    brand: 'CANDI DI BAWAH TANAH',
+    niche: 'SAMBISARI VOL. 01 art print',
+    tagline: 'Tangga turun ke candi yang terpendam, dinding batu bata merah di sekelilingnya.',
+    signs:
+      'Poster = sunken temple below red brick walls; Frame mockup = cafe wall',
+    image: 'https://drive.google.com/thumbnail?id=17R6kWP7mDNlaurCONL20bWVaAMQsHX6W&sz=w1080',
+    date: '11 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-sambisari',
     brand: 'PAGI DI SAMBISARI',
     niche: 'SAMBISARI VOL. 01 art print',
