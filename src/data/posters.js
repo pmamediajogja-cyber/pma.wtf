@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'breksi-di-atas-awan',
+    brand: 'BREKSI DI ATAS AWAN',
+    niche: 'TEBING BREKSI VOL. 01 art print',
+    tagline: 'Amfiteater batu kapur mengambang di atas lautan awan pagi.',
+    signs:
+      'Poster = morning above the clouds; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1uiVniVITMJaqu1uj4ILz8hrLRMrut-9R&sz=w1080',
+    date: '12 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'candi-di-bawah-tanah',
     brand: 'CANDI DI BAWAH TANAH',
     niche: 'SAMBISARI VOL. 01 art print',
