@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-plaosan',
+    brand: 'SENJA DI PLAOSAN',
+    niche: 'PLAOSAN VOL. 01 art print',
+    tagline: 'Cahaya senja keemasan menyentuh stupa-stupa kecil Plaosan, langit jingga di atas sawah.',
+    signs:
+      'Poster = golden dusk over twin temples; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1o6ZkWwG7V5QPIjZ-ltOeQFNIsxg21zBf&sz=w1080',
+    date: '13 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'breksi-di-atas-awan',
     brand: 'BREKSI DI ATAS AWAN',
     niche: 'TEBING BREKSI VOL. 01 art print',
