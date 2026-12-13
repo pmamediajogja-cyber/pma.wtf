@@ -1,0 +1,18 @@
+---
+id: "163"
+date: "13 DEC 2026"
+tag: "DESIGN LAB / BRAND IDENTITY"
+category: "DESIGN LAB"
+title: "Heisman Strips Its Icon Down to Survive Every Screen"
+excerpt: "Sibling Rivalry rebuilt the Heisman identity around Excellence Moves Us, stripping the trophy figure to a cleaner mark that scales from ceremony stage to phone screen while pushing the charity mission year-round."
+source: "Design Week"
+url: "https://www.designweek.co.uk/sibling-rivalry-rebrands-heisman-to-highlight-year-round-charitable-mission/"
+tags: ["Heisman", "Sibling Rivalry", "brand identity", "logo redesign", "sports branding", "visual identity"]
+hashtags: ["#Heisman", "#BrandIdentity", "#LogoDesign", "#SportsBranding", "#DesignLab"]
+---
+
+Heisman punya masalah yang kelihatannya mewah: semua orang kenal trofinya, hampir tidak ada yang tahu organisasinya bekerja sepanjang tahun. Trofi Heisman Memorial sudah lebih dari 90 tahun diberikan ke pemain college football terbaik di Amerika Serikat, tapi di baliknya ada organisasi nonprofit yang fokus pada sportivitas, kepemimpinan pemuda, dan program komunitas. Identitas baru garapan Sibling Rivalry — perusahaan kreatif berbasis New York dan Los Angeles, dibangun di atas arsitektur brand dari Catalyst Branding — dirancang untuk menutup celah itu. Pusatnya janji brand "Excellence Moves Us", yang membingkai keunggulan sebagai gerakan kolektif, bukan sekadar gelar individu, lalu diturunkan ke sub-brand: "Excellence Unites Us" untuk Heisman Club dan "Excellence Empowers Us" untuk Heisman Foundation, berdampingan dengan Heisman Hopefuls dalam satu sistem yang tetap memberi tiap sub-brand bentuk plakat, palet warna, tekstur, dan perangkat fotografinya sendiri.
+
+Secara visual, identitas ini meminjam langsung dari material fisik football Amerika: tekstur kulit, rumput lapangan, dan anyaman jersey yang di-press, di-stamp, dijahit, dan di-etch ke berbagai aplikasi, dipasangkan dengan palet heritage emas, perak, perunggu, dan warna netral. Figur trofi yang ikonik tetap jadi pusat, tapi disederhanakan supaya terbaca di skala digital maupun fisik; di sampingnya ada wordmark custom bertuliskan "Established 1935", perangkat framing baru yang terinspirasi plakat Heisman dan diturunkan dari huruf "H", plus tipografi, angka atletik, dan tanda tangan John Heisman sebagai elemen berulang. Lauren Hartstone, partner dan executive creative director Sibling Rivalry, bilang timnya membuang detail yang tidak perlu sebanyak mungkin demi mark yang lebih bersih dan bisa diskalakan ke semua touchpoint tanpa kehilangan ciri khas Heisman. Identitas barunya debut di Heisman Weekend dan upacara Heisman Trophy presented by Nissan pada Sabtu, 12 Desember 2026, lalu digulirkan bertahap ke seluruh ekosistem organisasi sampai 2027.
+
+Pandangan PMA: ini contoh rebrand yang benar karena yang diubah bukan cuma logo, melainkan alasan orang harus peduli di luar satu malam upacara. Heisman sadar aset terbesarnya — figur stiff-arm yang dikenali semua orang — sekaligus jebakannya: selama brand hanya berarti trofi, misi sosialnya tidak akan pernah kelihatan. Solusinya bukan membuang ikon itu, tapi menyederhanakannya sampai bisa hidup di favicon, story, dan jersey anak binaan, lalu memberi sistem di sekitarnya cukup ruang untuk bercerita sepanjang tahun. Pelajaran buat brand lokal yang punya satu momen puncak — event tahunan, produk musiman, kampanye sesaat — sama persis: jangan ganti wajah yang sudah dikenal publik, rapikan sampai fleksibel, lalu bangun arsitektur pesan yang membuatmu relevan di sebelas bulan sisanya. Logo yang bagus membuka pintu; sistem di belakangnya yang menentukan apakah ada yang tinggal.
