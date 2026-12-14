@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         AHU Autofill Cek Noka Nosin
 // @namespace    local.ahu-fidusia-autofill-ceknokanosin
-// @version      1.0.2
+// @version      1.0.3
 // @updateURL   https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill-cek-nokanosin.user.js
 // @downloadURL https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/ahu-autofill-cek-nokanosin.user.js
-// @description  AHU Autofill Cek Noka Nosin: hanya mengisi No. Rangka + No. Mesin di form Pendaftaran AHU, lalu menyorot tombol "cek data" (tetap manual, tidak pernah diklik otomatis). Untuk cek NOKA/NOSIN sebelum penomoran akta. Tanpa submit/pembayaran otomatis.
+// @description  AHU Autofill Cek Noka Nosin: mengisi No. Rangka + No. Mesin di form Pendaftaran AHU (instan, tanpa animasi ketik), lalu otomatis mengklik tombol "cek data" seperti klik mouse. Untuk cek NOKA/NOSIN sebelum penomoran akta. Tanpa submit/pembayaran otomatis.
 // @match        https://ahu.go.id/*
 // @match        https://*.ahu.go.id/*
 // @match        http://ahu.go.id/*
@@ -14,6 +14,14 @@
 // @run-at       document-idle
 // ==/UserScript==
 
+// AHU Autofill Cek Noka Nosin v1.0.3 (2026-12-14, koreksi user 09:52 WIB):
+// - Suara selesai: nada saja (ucapan lucu dihapus).
+// - Animasi ketik dihapus: rangka/mesin diisi instan, kontrol animasi di
+//   panel dibuang.
+// - Panel menampilkan Nomor Urut besar (posisi record di batch / total).
+// - Setelah rangka+mesin terisi lengkap, tombol "cek data" DIKLIK OTOMATIS
+//   seperti klik mouse (mousedown+mouseup+click). Tetap TIDAK PERNAH
+//   Simpan/submit/bayar. Bila pengisian tidak lengkap, tombol hanya disorot.
 // AHU Autofill Cek Noka Nosin v1.0.2 (2026-12-07, laporan user 08:28 WIB):
 // - Sheet CEK_NOKA_NOSIN diutamakan: tab cek pindah 5 Des dari MASTER ke
 //   Template, jadi export Template lengkap kini berisi sheet DATA_FIDUSIA
@@ -72,7 +80,7 @@
     <div class="ahu-head">
       <div style="display:flex;align-items:center;gap:7px;min-width:0">
         <div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">✓</div>
-        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700;letter-spacing:0">AHU Autofill Cek Noka Nosin</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v1.0.2</div></div>
+        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700;letter-spacing:0">AHU Autofill Cek Noka Nosin</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v1.0.3</div></div>
       </div>
       <button type="button" id="cekMin" title="Minimalkan">−</button>
     </div>
@@ -89,13 +97,6 @@
       </div>
       <label class="ahu-label">Pilih file Excel (.xlsx) <input id="cekCsvFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <div id="cekFileInfo">Belum ada file.</div>
-      <label style="display:flex;align-items:center;gap:7px;font-weight:600;color:#d1d5db;font-size:12px">
-        <input type="checkbox" id="cekAnimasi" checked style="accent-color:#10b981;width:15px;height:15px;flex:none"> Animasi ketik
-        <select id="cekAnimasiSpeed" title="Kecepatan ketik" style="margin-left:auto;flex:none;font-size:11px">
-          <option value="cepat" selected>Cepat (10 ms)</option>
-          <option value="normal">Normal (25 ms)</option>
-        </select>
-      </label>
       <div class="ahu-main-actions">
         <button type="button" id="cekFill" title="Isi Noka Nosin (Alt+S)" disabled>Isi Noka Nosin (Alt+S)</button>
       </div>
@@ -108,11 +109,11 @@
       <details>
         <summary>Format Excel dan batasan</summary>
         <p>Panel bisa digeser (tarik header) dan diperbesar/diperkecil (tarik grip ↘ di sudut kanan-bawah) — tulisan dan kotak ikut mengecil/membesar; posisi dan ukuran tersimpan otomatis.</p>
-        <p>Script ini HANYA mengisi No. Rangka dan No. Mesin di form Pendaftaran AHU, lalu menyorot tombol "cek data" supaya user bisa mengkliknya secara manual. Script TIDAK PERNAH mengklik "cek data", tidak menekan Simpan, tidak submit, dan tidak membayar. Field lain (pemberi, debitur, wilayah, penerima, notaris) TIDAK disentuh sama sekali.</p>
+        <p>Script ini HANYA mengisi No. Rangka dan No. Mesin di form Pendaftaran AHU (instan, tanpa animasi ketik), lalu otomatis mengklik tombol "cek data" seperti klik mouse bila keduanya terisi. Script tidak menekan Simpan, tidak submit, dan tidak membayar. Field lain (pemberi, debitur, wilayah, penerima, notaris) TIDAK disentuh sama sekali.</p>
         <p>Excel: sheet <b>CEK_NOKA_NOSIN</b> diutamakan (tab cek di Template), lalu DATA_FIDUSIA. Format CEK_NOKA_NOSIN: No Akta, Id Kontrak, Nama Customer, Nama BPKB, Jenis, Tipe, No Rangka, No Mesin, No Polisi, Tgl Kontrak. Format DATA_FIDUSIA: baris header berisi ID teknis; kolom yang dipakai no_perjanjian, nm_pemberi, nm_debitur, request (batch, misal 04/12), tgl_kontrak, category[0][input][22] (No. Rangka), category[0][input][23] (No. Mesin). Kolom no_akta boleh kosong — cek NOKA/NOSIN dilakukan sebelum penomoran akta. Baris tanpa No. Perjanjian DAN tanpa No. Akta dibuang.</p>
         <p>Batch dipilih dari kolom request (REQ); Next/Prev dan Kotak Loncat HANYA bergerak di dalam batch yang dipilih. Ketik #N (misal #5) untuk record ke-N di batch ini; ketik No. Akta (misal 80) bila Excel-nya punya nomor akta. Untuk loncat bebas ke semua record, pilih dulu 'Semua record' di dropdown batch.</p>
-        <p>Next/Prev/Loncat/ganti batch mengosongkan form AHU (kecuali Penerima Fidusia dan data notaris) supaya siap untuk data baru. Form baru diisi ulang hanya saat "Isi Noka Nosin" diklik. Setelah rangka/mesin terisi, klik tombol "cek data" di form AHU secara manual, periksa hasilnya, lalu Next ke record berikutnya.</p>
-        <p>Shortcut keyboard (Alt+huruf, bisa dipakai dari mana saja di halaman, tidak mengganggu ketikan di form): <code>Alt+A</code> = Prev, <code>Alt+S</code> = Isi Noka Nosin, <code>Alt+D</code> = Next, <code>Alt+F</code> = fokus ke kotak Loncat (langsung ketik No. Akta / #record lalu tekan Enter). Empat tombol berdekatan di home row kiri (A-S-D-F) supaya gampang dijangkau satu tangan kiri — alur berulang: Isi (S) → cek data manual → Next (D) → Isi lagi. Shortcut tidak aktif saat kursor sedang di pemilih file Excel.</p>
+        <p>Next/Prev/Loncat/ganti batch mengosongkan form AHU (kecuali Penerima Fidusia dan data notaris) supaya siap untuk data baru. Form baru diisi ulang hanya saat "Isi Noka Nosin" diklik. Setelah rangka/mesin terisi, tombol "cek data" diklik otomatis — periksa hasilnya (Obyek Belum Terdaftar / Terdaftar), lalu Next ke record berikutnya.</p>
+        <p>Shortcut keyboard (Alt+huruf, bisa dipakai dari mana saja di halaman, tidak mengganggu ketikan di form): <code>Alt+A</code> = Prev, <code>Alt+S</code> = Isi Noka Nosin, <code>Alt+D</code> = Next, <code>Alt+F</code> = fokus ke kotak Loncat (langsung ketik No. Akta / #record lalu tekan Enter). Empat tombol berdekatan di home row kiri (A-S-D-F) supaya gampang dijangkau satu tangan kiri — alur berulang: Isi (S) → cek data otomatis → Next (D) → Isi lagi. Shortcut tidak aktif saat kursor sedang di pemilih file Excel.</p>
       </details>
     </div>
     <div id="cekResize" title="Tarik untuk memperbesar / memperkecil panel — tulisan ikut mengecil/membesar">↘</div>`;
@@ -289,6 +290,12 @@
         line.append(strong, document.createTextNode(String(value || '—')));
         summary.appendChild(line);
       };
+      const urut = document.createElement('div');
+      urut.style.cssText = 'font-size:17px;font-weight:800;color:#6ee7b7;margin:0 0 4px';
+      urut.textContent = state.rows.length
+        ? `No. Urut ${pos >= 0 ? pos + 1 : 1} dari ${idxs.length}`
+        : 'No. Urut —';
+      summary.appendChild(urut);
       addLine('Excel', state.fileName || 'belum dipilih');
       const row = state.rows[state.index] || {};
       addLine('Batch (REQ)', row.request || '—');
@@ -306,28 +313,13 @@
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  // Animasi ketik + auto-scroll (logika sama seperti script utama).
-  // - typeInto: ketik per huruf seperti orang mengetik (default Cepat 10 ms/huruf).
-  //   Event `input` dipicu per huruf (persis ketikan manual); `change` HANYA
-  //   sekali di akhir (bukan per huruf) supaya handler AHU yang mendengarkan
-  //   `change` tidak terpicu berkali-kali di tengah nilai. Bila animasi
-  //   dimatikan di panel, isi instan.
+  // Isi instan + auto-scroll (v1.0.3: animasi ketik dihapus).
+  // - typeInto: nilai langsung diisi, lalu event `input` + `change` dipicu.
   // - scrollToField: geser layar (smooth) ke field yang sedang diisi, hanya
   //   bila field itu di luar layar.
-  // - highlightCekData: di akhir pengisian, scroll ke area rangka (noka) dan
-  //   sorot tombol "cek data" supaya user langsung menemukannya. TIDAK PERNAH
-  //   mengklik tombol itu; submit/Simpan/bayar tetap manual.
-  const ANIM_MS_FAST = 10;
-  const ANIM_MS_NORMAL = 25;
-  function animEnabled() {
-    const cb = panel.querySelector('#cekAnimasi');
-    return !cb || cb.checked; // default ON
-  }
-  function animMsPerChar() {
-    const sel = panel.querySelector('#cekAnimasiSpeed');
-    if (!sel) return ANIM_MS_FAST;
-    return sel.value === 'normal' ? ANIM_MS_NORMAL : ANIM_MS_FAST;
-  }
+  // - highlightCekData: di akhir pengisian, scroll ke area rangka (noka),
+  //   sorot tombol "cek data", dan (bila autoClick) mengkliknya otomatis
+  //   seperti klik mouse. Submit/Simpan/bayar tetap TIDAK PERNAH.
   function isInViewport(el) {
     try {
       const r = el.getBoundingClientRect();
@@ -351,16 +343,8 @@
     } catch (_) {}
   }
   async function typeInto(el, text) {
-    const value = String(text ?? '');
-    if (!animEnabled()) { el.value = value; dispatch(el); return true; }
-    try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
-    el.value = '';
-    const delay = animMsPerChar();
-    for (const ch of value) {
-      el.value += ch;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      if (delay > 0) await sleep(delay);
-    }
+    // v1.0.3: isi instan (animasi ketik dihapus atas permintaan user).
+    el.value = String(text ?? '');
     dispatch(el);
     return true;
   }
@@ -386,7 +370,7 @@
     const form = document.querySelector('#form_daftar') || document;
     return [...form.querySelectorAll('button,input[type="button"],input[type="submit"]')].find(isCekData) || null;
   }
-  async function highlightCekData() {
+  async function highlightCekData(autoClick = false) {
     const rangkaEl = [...document.querySelectorAll('input,textarea')].find(el =>
       /^category\[\d+\]\[input\]\[22\]$/.test(el.name || ''));
     const target = rangkaEl || document.querySelector('[name*="rangka"], [id*="rangka"]');
@@ -395,12 +379,23 @@
       await sleep(200);
     }
     const btn = findCekDataButton();
-    if (!btn) return; // tombol tidak ditemukan: cukup scroll ke rangka, berhenti.
+    if (!btn) return false; // tombol tidak ditemukan: cukup scroll ke rangka.
     try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
     btn.classList.add('cek-cekdata-highlight');
     const clear = () => btn.classList.remove('cek-cekdata-highlight');
     btn.addEventListener('click', clear, { once: true });
     setTimeout(clear, 8000);
+    if (!autoClick) return false;
+    // v1.0.3 (permintaan user): klik "cek data" otomatis seperti klik
+    // mouse — mousedown + mouseup + click. Hanya dipanggil bila rangka
+    // dan mesin terisi lengkap. Simpan/submit/bayar tetap TIDAK PERNAH.
+    await sleep(350);
+    try { btn.focus({ preventScroll: true }); } catch (_) {}
+    for (const type of ['mousedown', 'mouseup']) {
+      btn.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window }));
+    }
+    btn.click();
+    return true;
   }
 
   function findControls(header) {
@@ -486,28 +481,9 @@
     sel.value = state.batchKey || '';
   }
 
-  let chimeIndex = 0;
-  const funnyLines = ['Gas, next, bro!', 'Mantap, lanjut, bro!', 'Tumbang, satu, lagi!', 'Kelar, gas, bro!', 'Lanjut, jangan, kendor!', 'Selesai, cuan, bro!'];
   function completionChime() {
-    // Suara ucapan DIGILIR, maks 3 kata per kalimat. Dibatalkan dulu
-    // ucapan sebelumnya supaya tidak menumpuk kalau tombol diklik cepat.
-    try {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        const line = funnyLines[chimeIndex % funnyLines.length];
-        chimeIndex++;
-        const utter = new SpeechSynthesisUtterance(line);
-        utter.lang = 'id-ID';
-        utter.volume = 1;
-        utter.rate = 1;
-        utter.pitch = 1;
-        window.speechSynthesis.speak(utter);
-        return;
-      }
-    } catch (e) {
-      console.info('[AHU Cek Noka Nosin] Ucapan tidak tersedia, pakai nada fallback.', e);
-    }
-    // Fallback: 3 nada naik triangle, hanya kalau ucapan tidak ada.
+    // v1.0.3: suara nada saja (ucapan dihapus atas permintaan user) —
+    // 3 nada naik triangle.
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
@@ -553,9 +529,8 @@
   }
 
   // INTI SCRIPT INI — hanya mengisi 2 field: No. Rangka + No. Mesin.
-  // Field lain TIDAK disentuh. Di akhir, tombol "cek data" disorot supaya
-  // user mengkliknya secara manual. TIDAK PERNAH klik "cek data",
-  // TIDAK PERNAH submit/Simpan/bayar.
+  // Field lain TIDAK disentuh. Di akhir, bila keduanya terisi, tombol
+  // "cek data" diklik otomatis (v1.0.3). TIDAK PERNAH submit/Simpan/bayar.
   async function fillCekRecord() {
     const row = state.rows[state.index];
     if (!row) { status('Tidak ada record yang dipilih.', true); return; }
@@ -636,14 +611,14 @@
       await typeInto(el, mesinVal);
       filled.push('No. Mesin');
     }
-    status(`Record ${state.index + 1}: terisi ${filled.length}/2 (${filled.join(', ') || 'tidak ada'}).${failures.length ? ' Perlu diperiksa: ' + failures.join(' | ') : ' Klik tombol "cek data" di form AHU secara manual.'}`, failures.length > 0);
+    status(`Record ${state.index + 1}: terisi ${filled.length}/2 (${filled.join(', ') || 'tidak ada'}).${failures.length ? ' Perlu diperiksa: ' + failures.join(' | ') : ' Tombol "cek data" diklik otomatis — periksa hasilnya, lalu Next.'}`, failures.length > 0);
     if (failures.length) console.warn('[AHU Cek Noka Nosin] Field yang perlu diperiksa:', failures);
     console.info('[AHU Cek Noka Nosin] Field terisi:', filled);
     if (btn) btn.disabled = false;
-    // Serah terima ke langkah manual "cek data" (rangka/mesin).
-    // Scroll ke area rangka + sorot tombol "cek data". TIDAK PERNAH mengklik
-    // tombol itu, dan TIDAK PERNAH submit/Simpan/bayar.
-    try { await highlightCekData(); } catch (e) { console.info('[AHU Cek Noka Nosin] highlight cek data dilewati:', e); }
+    // v1.0.3: bila rangka+mesin terisi lengkap, tombol "cek data" diklik
+    // otomatis seperti klik mouse (permintaan user). Bila tidak lengkap,
+    // tombol hanya disorot. TIDAK PERNAH submit/Simpan/bayar.
+    try { await highlightCekData(filled.length === 2 && !failures.length); } catch (e) { console.info('[AHU Cek Noka Nosin] klik cek data dilewati:', e); }
     completionChime();
   }
 
