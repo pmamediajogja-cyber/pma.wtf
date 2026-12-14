@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-siti-hinggil',
+    brand: 'SENJA DI SITI HINGGIL',
+    niche: 'KERATON JOGJA VOL. 01 art print',
+    tagline: 'Cahaya senja di bangsal Siti Hinggil, meriam-meriam kuno menghadap alun-alun.',
+    signs:
+      'Poster = senja keemasan di Siti Hinggil; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=18XpXD9v9PjInB3eUGxy46rp7X3Mvihs3&sz=w1080',
+    date: '14 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-plaosan',
     brand: 'SENJA DI PLAOSAN',
     niche: 'PLAOSAN VOL. 01 art print',
