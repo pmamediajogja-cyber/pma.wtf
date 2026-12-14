@@ -1,0 +1,18 @@
+---
+id: "166"
+date: "14 DEC 2026"
+tag: "CYBERSECURITY / VULNERABILITY"
+category: "CYBERSECURITY"
+title: "Etherscan Got Breached Through Microsoft's Week-Old Holes"
+excerpt: "Etherscan confirmed attackers compromised some of its servers by exploiting NemesIIS and IIS2Bleed, two Microsoft ASP.NET and IIS flaws patched in December's Patch Tuesday and already under mass exploitation."
+source: "The Hacker News"
+url: "http://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html"
+tags: ["Etherscan", "NemesIIS", "IIS2Bleed", "Microsoft ASP.NET", "IIS", "CVE-2026-142748", "cybersecurity"]
+hashtags: ["#Etherscan", "#Cybersecurity", "#Microsoft", "#Vulnerability", "#Infosec"]
+---
+
+Etherscan, explorer blockchain Ethereum yang dipakai hampir semua orang untuk memeriksa transaksi, mengakui pada Senin 14 Desember 2026 bahwa sebagian servernya berhasil dibobol penyerang. Pintu masuknya bukan celah eksotis, melainkan dua kerentanan Microsoft yang baru diumumkan minggu sebelumnya: NemesIIS (CVE-2026-142748) di ASP.NET dan IIS2Bleed (CVE-2026-145705) di Internet Information Services. Etherscan menemukan eksploitasi itu setelah meninjau infrastrukturnya menyusul pengungkapan kedua celah tersebut, lalu merespons dengan memasang patch, merotasi security key dan kredensial, serta memperkeras infrastrukturnya. Yang belum dijawab sampai sekarang justru yang paling penting: seberapa luas breach-nya, siapa pelakunya, dan apakah data internal sempat diakses. Sambil investigasi berjalan, pengguna diminta waspada terhadap phishing dan tidak pernah membagikan private key, seed phrase, atau frasa pemulihan wallet.
+
+Skala eksploitasi NemesIIS menjelaskan kenapa Etherscan bukan kasus tunggal. Celah remote code execution di ASP.NET ini berskor CVSS 9,8 dan langsung dieksploitasi massal sejak diumumkan: Previdian mencatat lebih dari 263.430 percobaan eksploitasi dari 3.504 alamat IP unik di 75 negara, sementara Huntress menghitung sedikitnya 3.374 server di sekitar 3.051 organisasi terdampak per 11 Desember 2026 malam UTC. Di sejumlah kasus, penyerang menanam ransomware keluarga Mallox dan Sorry, pencuri kredensial cloud, atau backdoor modular berbasis Rust bernama TdAgent. IIS2Bleed lebih sempit — skor CVSS 7,5, berupa out-of-bounds read di driver Windows HTTP.sys — tapi tetap berbahaya karena bisa membocorkan isi web.config termasuk machineKey, yang kemudian bisa dipakai menjalankan perintah di server. Kedua celah sudah ditambal Microsoft dalam Patch Tuesday Desember 2026, yang berarti setiap server yang belum ter-patch sejak saat itu sedang berpacu dengan pemindaian otomatis yang tidak pernah tidur.
+
+Pandangan PMA: pelajaran paling mahal dari insiden ini bukan soal crypto, melainkan soal kecepatan patch di stack lama yang semua orang anggap sudah selesai. ASP.NET klasik dan IIS adalah fondasi ribuan aplikasi internal, portal pemerintah, dan layanan publik yang jarang disentuh — dan justru karena jarang disentuh, mereka jadi target empuk begitu celah kritis diumumkan. Jendela antara Patch Tuesday dan eksploitasi massal sekarang dihitung dalam hitungan hari, bukan bulan, jadi jadwal patch bulanan yang santai sudah tidak relevan untuk server yang menghadap internet. Buat tim kecil sekalipun, urutannya jelas: inventarisasi server publikmu, patch celah RCE di hari yang sama, rotasi kredensial dan machineKey setelahnya, dan anggap setiap server yang sempat terekspos sebagai sudah dikuasai sampai terbukti sebaliknya. Etherscan setidaknya transparan dan bergerak cepat; yang berbahaya adalah organisasi yang membaca berita ini, mengangguk, lalu menunda patch sampai minggu depan.
