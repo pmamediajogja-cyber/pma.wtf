@@ -5,6 +5,30 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 99',
+    title: 'KACAMATA DICARI, PADAHAL DIPAKAI',
+    premise: 'Bro panik nyari kacamata ke mana-mana, ternyata dari tadi nempel di mukanya sendiri.',
+    date: '14 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1ZC1sxZCZJyDnAh5SR97ZAmNGm3Z6IFDg&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1oo1VFxTMqT3d3sAkl3WTAI0_plGLKj5M&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1qec_Q3Mk20NB_vC2wdaX7YKgJaiI3zHm&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 98',
+    title: 'SIRUP 81 RIBU VS 169 RIBU',
+    premise: 'Bro mau bikin aerocano, galau bandingin sirup 81 ribu yang stoknya jelas vs 169 ribu yang minta login, sampai lupa bikin kopi.',
+    date: '13 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1WukTKHC7ii3CA34rcdTXVk3aTmmaiXO0&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1OvxN-Qiz7rGF-lPIdpLzGNPqkAwf0TU1&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1hj0ScKjXWt71fDZUTghcy4jJnPfUqKjh&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 97',
     title: 'MOTOR DI BENGKEL',
     premise: 'Motor bro lagi di bengkel dimodifikasi, jadi ke mana-mana jalan kaki — ditawari bonceng ditolak gengsi karena deket, ternyata jauh dan ngos-ngosan.',
