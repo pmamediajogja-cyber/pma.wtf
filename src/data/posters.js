@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'senja-di-sewu',
+    brand: 'SENJA DI SEWU',
+    niche: 'CANDI SEWU VOL. 01 art print',
+    tagline: 'Langit jingga di atas candi utama Sewu, bayangan panjang deretan candi kecil.',
+    signs:
+      'Poster = senja keemasan di Candi Sewu; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=15hqP9o-UzBoGgYVSPDw-3-3uAPj0tgZy&sz=w1080',
+    date: '15 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-siti-hinggil',
     brand: 'SENJA DI SITI HINGGIL',
     niche: 'KERATON JOGJA VOL. 01 art print',
