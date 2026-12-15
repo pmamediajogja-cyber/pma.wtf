@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 100',
+    title: 'SALDO KURANG SERIBU',
+    premise: 'Bro antre di kasir minimarket, total Rp47.000, saldo e-wallet cuma Rp46.000, transfer dulu sambil ditatap antrean, akhirnya berhasil bayar.',
+    date: '15 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1VVfOrcodSadD71-ZIaVGWjoKgvwzZVGt&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1cO9EbpWE1iEfbs3X8CY8UV1XZ-gGR-KQ&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1d2bhIFImytT24cIPaDOgoVJq4JNI9SDL&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 99',
     title: 'KACAMATA DICARI, PADAHAL DIPAKAI',
     premise: 'Bro panik nyari kacamata ke mana-mana, ternyata dari tadi nempel di mukanya sendiri.',
