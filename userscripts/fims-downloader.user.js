@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FIMS Downloader - Modern Dark UI
 // @namespace    pma.fims.download
-// @version      2.8.23
+// @version      2.8.24
 // @updateURL    https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @downloadURL  https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @description  FIMS Downloader v2.8.13 - Tema panel disamakan dengan AHU Autofill; shortcut keyboard Alt+Shift+S (Scan) dan Alt+Shift+D (Download); tiap kontrak diunduh ke folder sendiri "{NoKontrak} - {NAMA CUSTOMER}" di dalam folder Downloads (via GM_download, fallback ke cara lama bila tidak tersedia); setelah download selesai OTOMATIS kembali ke daftar dalam 3 detik TANPA ganti alamat (history.back saja — navigasi ganti URL ke daftar TERBUKTI terpental ke login, jadi fallback URL DIHAPUS; kalau tab dibuka terpisah dari daftar, tidak ada navigasi otomatis, banner menyuruh tutup tab ini). Logika download v2.8.8 dipertahankan: panel tetap MENUNGGU tiap tombol Download benar-benar terpicu (rename diterapkan) sebelum pindah ke file berikut.
@@ -770,7 +770,7 @@
       '<div id="fims-dl-head-v26" style="background:linear-gradient(135deg,#0b1220,#1f2937);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #273449">' +
         '<div style="display:flex;align-items:center;gap:7px;min-width:0">' +
           '<div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">↓</div>' +
-          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.23</div></div>' +
+          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.24</div></div>' +
         '</div>' +
         '<button id="fims-dl-min-v26" class="fims-action" title="Minimize / kembalikan" style="padding:3px 8px;background:#273449;color:#d1d5db;border:1px solid #3b475b">—</button>' +
       '</div>' +
@@ -1402,8 +1402,24 @@
     if (antreanBusy || running) return;
     antreanBusy = true;
     try {
-      log('Antrean: detail "' + antreanCur() + '" — tunggu loading 2 detik, lalu scan + download...');
-      await sleepMs(2000);
+      log('Antrean: detail "' + antreanCur() + '" — tunggu dokumen wajib ke-load (SKPJF, PPK, KTP)...');
+      // v2.8.24: halaman detail kadang belum selesai loading, dokumen
+      // wajib masih "Not Uploaded". Tunggu sampai SKPJF + PPK + KTP
+      // Pemohon berstatus Uploaded, maks 30 detik, baru download.
+      const wajib = ['Surat Kuasa Pembebanan Jaminan Fidusia', 'Perjanjian Pembiayaan Konsumen', 'KTP Pemohon'];
+      let kurang = wajib.slice();
+      for (let t = 0; t < 60; t++) {
+        await sleepMs(500);
+        const { found } = findRows();
+        kurang = wajib.filter((w) => !found.has(w));
+        if (!kurang.length) break;
+      }
+      if (kurang.length) {
+        log('\u26a0 Dokumen wajib belum ke-load setelah 30 detik: ' + kurang.join(', ') + '. Download TIDAK dimulai, antrean tidak dihapus. Tunggu halaman selesai loading lalu Alt+S lagi.');
+        antrean.auto = false; antreanSave();
+        return;
+      }
+      log('Dokumen wajib lengkap (SKPJF, PPK, KTP). Scan + download...');
       scan();
       await sleepMs(1000);
       downloadAll();
