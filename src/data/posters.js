@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'sewu-di-atas-awan',
+    brand: 'SEWU DI ATAS AWAN',
+    niche: 'CANDI SEWU VOL. 01 art print',
+    tagline: 'Kompleks Candi Sewu mengambang di atas lautan awan pagi, puncak-puncak stupa menyembul.',
+    signs:
+      'Poster = lautan awan pagi; Frame mockup = cafe wall',
+    image: 'https://drive.google.com/thumbnail?id=1OUV9EO2xs1Q1G5IoVK0Ns2-W5-aU6JZ6&sz=w1080',
+    date: '16 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'senja-di-sewu',
     brand: 'SENJA DI SEWU',
     niche: 'CANDI SEWU VOL. 01 art print',
