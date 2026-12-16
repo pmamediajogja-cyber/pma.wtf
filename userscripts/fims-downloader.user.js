@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FIMS Downloader - Modern Dark UI
 // @namespace    pma.fims.download
-// @version      2.8.21
+// @version      2.8.22
 // @updateURL    https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @downloadURL  https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @description  FIMS Downloader v2.8.13 - Tema panel disamakan dengan AHU Autofill; shortcut keyboard Alt+Shift+S (Scan) dan Alt+Shift+D (Download); tiap kontrak diunduh ke folder sendiri "{NoKontrak} - {NAMA CUSTOMER}" di dalam folder Downloads (via GM_download, fallback ke cara lama bila tidak tersedia); setelah download selesai OTOMATIS kembali ke daftar dalam 3 detik TANPA ganti alamat (history.back saja — navigasi ganti URL ke daftar TERBUKTI terpental ke login, jadi fallback URL DIHAPUS; kalau tab dibuka terpisah dari daftar, tidak ada navigasi otomatis, banner menyuruh tutup tab ini). Logika download v2.8.8 dipertahankan: panel tetap MENUNGGU tiap tombol Download benar-benar terpicu (rename diterapkan) sebelum pindah ke file berikut.
@@ -751,7 +751,7 @@
     panel.id = 'fims-dl-panel-v26';
     panel.style.cssText = [
       'position:fixed', 'left:16px', 'bottom:16px', 'z-index:2147483647',
-      'width:228px', 'height:auto', 'min-width:215px', 'min-height:0',
+      'width:272px', 'height:auto', 'min-width:215px', 'min-height:0',
       'max-width:calc(100vw - 20px)', 'max-height:none',
       'background:#111827',
       'border:1px solid #374151', 'border-radius:18px', 'padding:0',
@@ -770,7 +770,7 @@
       '<div id="fims-dl-head-v26" style="background:linear-gradient(135deg,#0b1220,#1f2937);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #273449">' +
         '<div style="display:flex;align-items:center;gap:7px;min-width:0">' +
           '<div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">↓</div>' +
-          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.21</div></div>' +
+          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.22</div></div>' +
         '</div>' +
         '<button id="fims-dl-min-v26" class="fims-action" title="Minimize / kembalikan" style="padding:3px 8px;background:#273449;color:#d1d5db;border:1px solid #3b475b">—</button>' +
       '</div>' +
@@ -803,10 +803,14 @@
           '<button id="fims-dl-all-v26" class="fims-action" title="Download semua — shortcut Alt+Shift+D" style="width:100%;height:38px;padding:8px;background:#059669;border:1px solid #10b981;color:#fff;font-weight:750;font-size:12px;box-shadow:0 5px 14px rgba(5,150,105,.2)">↓ &nbsp;Download Semua</button>' +
           '<button id="fims-dl-stop-v26" class="fims-action" style="width:100%;height:38px;padding:8px;background:#1f2937;border:1px solid #374151;color:#fca5a5;font-size:11.5px;font-weight:700">■ &nbsp;Stop</button>' +
         '</div>' +
-        '<div class="fims-card" style="display:grid;gap:4px;min-width:0">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center"><label class="fims-muted" style="font-size:10px;font-weight:750;letter-spacing:.09em">ANTREAN NAMA</label><span id="fims-dl-antrean-info-v26" style="font-size:10px;color:#6ee7b7"></span></div>' +
-          '<textarea id="fims-dl-antrean-v26" rows="4" style="width:100%;padding:8px;border:1px solid #374151;border-radius:9px;font-size:11px;background:#0b1220;color:#f9fafb" placeholder="Satu nama customer per baris"></textarea>' +
-          '<button id="fims-dl-next-v26" class="fims-action" style="width:100%;height:36px;padding:8px;background:#2563eb;border:1px solid #3b82f6;color:#fff;font-size:11.5px;font-weight:750">Next \u25b6 Antrian Berikutnya (Alt+D)</button>' +
+        '<div style="display:grid;gap:7px;background:linear-gradient(160deg,#0b1220,#132033);border:1px solid #1d4ed8;border-radius:12px;padding:9px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#93c5fd">ANTREAN DOWNLOAD</span><span id="fims-dl-antrean-info-v26" style="font-size:10px;font-weight:700;color:#0b1220;background:#34d399;border-radius:99px;padding:1px 8px"></span></div>' +
+          '<div id="fims-dl-antrean-cur-v26" style="font-size:14px;font-weight:800;color:#f9fafb;line-height:1.3;overflow-wrap:anywhere">—</div>' +
+          '<textarea id="fims-dl-antrean-v26" rows="4" style="width:100%;padding:8px;border:1px solid #2d3b50;border-radius:9px;font-size:11px;background:#0b1220;color:#f9fafb" placeholder="Satu nama customer per baris"></textarea>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
+            '<button id="fims-dl-start-v26" class="fims-action" style="height:40px;padding:8px;background:#059669;border:1px solid #10b981;color:#fff;font-size:12px;font-weight:800;border-radius:10px">\u25b6 Mulai (Alt+S)</button>' +
+            '<button id="fims-dl-next-v26" class="fims-action" style="height:40px;padding:8px;background:#2563eb;border:1px solid #3b82f6;color:#fff;font-size:12px;font-weight:800;border-radius:10px">Next \u25b6 (Alt+D)</button>' +
+          '</div>' +
         '</div>' +
         '<div class="fims-muted" style="font-size:10px;line-height:1.5">Shortcut: <b style="color:#d1d5db">Alt+Shift+S</b> Scan &nbsp;·&nbsp; <b style="color:#d1d5db">Alt+Shift+D</b> Download</div>' +
       '</div>';
@@ -862,6 +866,7 @@
       }
     } catch (e) { /* deteksi awal gagal: Scan tetap tersedia */ }
     document.getElementById('fims-dl-next-v26').addEventListener('click', antreanNext);
+    document.getElementById('fims-dl-start-v26').addEventListener('click', () => { antreanSyncFromBox(); if (antrean.queue.length) antreanStart(); else { scan(); setTimeout(downloadAll, 1000); } });
     const antreanTa = document.getElementById('fims-dl-antrean-v26');
     if (antreanTa) antreanTa.addEventListener('change', () => { antreanSyncFromBox(); antreanRender(); });
     antreanRender();
@@ -1283,7 +1288,9 @@
     const ta = document.getElementById('fims-dl-antrean-v26');
     const info = document.getElementById('fims-dl-antrean-info-v26');
     if (ta && document.activeElement !== ta) ta.value = antrean.queue.join('\n');
-    if (info) info.textContent = antrean.queue.length ? ('SISA ' + antrean.queue.length) : '';
+    if (info) info.textContent = antrean.queue.length ? ('SISA ' + antrean.queue.length) : 'KOSONG';
+    const curEl = document.getElementById('fims-dl-antrean-cur-v26');
+    if (curEl) curEl.textContent = antreanCur() || '— antrean kosong —';
   }
   function antreanSyncFromBox() {
     const ta = document.getElementById('fims-dl-antrean-v26');
