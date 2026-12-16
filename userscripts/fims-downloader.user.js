@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FIMS Downloader - Modern Dark UI
 // @namespace    pma.fims.download
-// @version      2.8.24
+// @version      2.8.26
 // @updateURL    https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @downloadURL  https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @description  FIMS Downloader v2.8.13 - Tema panel disamakan dengan AHU Autofill; shortcut keyboard Alt+Shift+S (Scan) dan Alt+Shift+D (Download); tiap kontrak diunduh ke folder sendiri "{NoKontrak} - {NAMA CUSTOMER}" di dalam folder Downloads (via GM_download, fallback ke cara lama bila tidak tersedia); setelah download selesai OTOMATIS kembali ke daftar dalam 3 detik TANPA ganti alamat (history.back saja — navigasi ganti URL ke daftar TERBUKTI terpental ke login, jadi fallback URL DIHAPUS; kalau tab dibuka terpisah dari daftar, tidak ada navigasi otomatis, banner menyuruh tutup tab ini). Logika download v2.8.8 dipertahankan: panel tetap MENUNGGU tiap tombol Download benar-benar terpicu (rename diterapkan) sebelum pindah ke file berikut.
@@ -770,7 +770,7 @@
       '<div id="fims-dl-head-v26" style="background:linear-gradient(135deg,#0b1220,#1f2937);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #273449">' +
         '<div style="display:flex;align-items:center;gap:7px;min-width:0">' +
           '<div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">↓</div>' +
-          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.24</div></div>' +
+          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.26</div></div>' +
         '</div>' +
         '<button id="fims-dl-min-v26" class="fims-action" title="Minimize / kembalikan" style="padding:3px 8px;background:#273449;color:#d1d5db;border:1px solid #3b475b">—</button>' +
       '</div>' +
@@ -806,7 +806,7 @@
         '<div style="display:grid;gap:7px;background:linear-gradient(160deg,#0b1220,#132033);border:1px solid #1d4ed8;border-radius:12px;padding:9px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#93c5fd">ANTREAN DOWNLOAD</span><span id="fims-dl-antrean-info-v26" style="font-size:10px;font-weight:700;color:#0b1220;background:#34d399;border-radius:99px;padding:1px 8px"></span></div>' +
           '<div id="fims-dl-antrean-cur-v26" style="font-size:14px;font-weight:800;color:#f9fafb;line-height:1.3;overflow-wrap:anywhere">—</div>' +
-          '<textarea id="fims-dl-antrean-v26" rows="4" style="width:100%;padding:8px;border:1px solid #2d3b50;border-radius:9px;font-size:11px;background:#0b1220;color:#f9fafb" placeholder="Satu nama customer per baris"></textarea>' +
+          '<textarea id="fims-dl-antrean-v26" rows="4" style="width:100%;padding:8px;border:1px solid #2d3b50;border-radius:9px;font-size:11px;background:#0b1220;color:#f9fafb" placeholder="Satu nomor kontrak per baris"></textarea>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
             '<button id="fims-dl-start-v26" class="fims-action" style="height:40px;padding:8px;background:#059669;border:1px solid #10b981;color:#fff;font-size:12px;font-weight:800;border-radius:10px">\u25b6 Mulai (Alt+S)</button>' +
             '<button id="fims-dl-next-v26" class="fims-action" style="height:40px;padding:8px;background:#2563eb;border:1px solid #3b82f6;color:#fff;font-size:12px;font-weight:800;border-radius:10px">Next \u25b6 (Alt+D)</button>' +
@@ -1307,6 +1307,13 @@
     // "Nama customer") — filter FIMS yang dicari, bukan kotak CUSTOMER panel.
     const inputs = Array.from(document.querySelectorAll('input'))
       .filter((inp) => !inp.closest('#fims-dl-panel-v26'));
+    // v2.8.26: antrean pakai nomor kontrak (nama bisa dobel). Utamakan
+    // filter No Kontrak kalau ada; kalau tidak, kotak Nama Customer
+    // diisi nomor kontrak.
+    for (const inp of inputs) {
+      const ph = normUp(inp.placeholder);
+      if (ph.indexOf('KONTRAK') !== -1) return inp;
+    }
     for (const inp of inputs) {
       const ph = normUp(inp.placeholder);
       if (ph.indexOf('NAMA') !== -1) return inp;
@@ -1314,7 +1321,7 @@
     const labels = Array.from(document.querySelectorAll('label, div, span, p'))
       .filter((el) => !el.closest('#fims-dl-panel-v26'));
     for (const lb of labels) {
-      if (normUp(lb.textContent) === 'NAMA CUSTOMER') {
+      if (normUp(lb.textContent) === 'NO KONTRAK' || normUp(lb.textContent) === 'NOMOR KONTRAK' || normUp(lb.textContent) === 'NAMA CUSTOMER') {
         let box = lb.parentElement;
         for (let d = 0; d < 4 && box; d++) {
           const inp = box.querySelector('input');
@@ -1348,7 +1355,7 @@
     try {
       const name = antreanCur();
       const inp = findFilterInput();
-      if (!inp) { log('Filter Nama Customer tidak ketemu di halaman ini.'); return; }
+      if (!inp) { log('Filter pencarian tidak ketemu di halaman ini.'); return; }
       log('Antrean: cari "' + name + '" (sisa ' + antrean.queue.length + ')...');
       // v2.8.17: kosongkan filter dulu + tunggu, halaman daftar hasil
       // history.back (bfcache) masih menyimpan filter nama sebelumnya.
@@ -1376,8 +1383,9 @@
       // tunggu hasil: tepat 1 baris nama sama
       for (let t = 0; t < 40; t++) {
         await sleepMs(500);
+        const key = normUp(name).replace(/-F$/, '');
         const rows = Array.from(document.querySelectorAll('table tbody tr'))
-          .filter((tr) => normUp(tr.innerText).indexOf(normUp(name)) !== -1);
+          .filter((tr) => normUp(tr.innerText).indexOf(key) !== -1);
         if (rows.length === 1) {
           const cells = rows[0].querySelectorAll('td');
           const last = cells[cells.length - 1];
@@ -1402,24 +1410,8 @@
     if (antreanBusy || running) return;
     antreanBusy = true;
     try {
-      log('Antrean: detail "' + antreanCur() + '" — tunggu dokumen wajib ke-load (SKPJF, PPK, KTP)...');
-      // v2.8.24: halaman detail kadang belum selesai loading, dokumen
-      // wajib masih "Not Uploaded". Tunggu sampai SKPJF + PPK + KTP
-      // Pemohon berstatus Uploaded, maks 30 detik, baru download.
-      const wajib = ['Surat Kuasa Pembebanan Jaminan Fidusia', 'Perjanjian Pembiayaan Konsumen', 'KTP Pemohon'];
-      let kurang = wajib.slice();
-      for (let t = 0; t < 60; t++) {
-        await sleepMs(500);
-        const { found } = findRows();
-        kurang = wajib.filter((w) => !found.has(w));
-        if (!kurang.length) break;
-      }
-      if (kurang.length) {
-        log('\u26a0 Dokumen wajib belum ke-load setelah 30 detik: ' + kurang.join(', ') + '. Download TIDAK dimulai, antrean tidak dihapus. Tunggu halaman selesai loading lalu Alt+S lagi.');
-        antrean.auto = false; antreanSave();
-        return;
-      }
-      log('Dokumen wajib lengkap (SKPJF, PPK, KTP). Scan + download...');
+      log('Antrean: detail "' + antreanCur() + '" — tunggu loading 2 detik, lalu scan + download...');
+      await sleepMs(2000);
       scan();
       await sleepMs(1000);
       downloadAll();
