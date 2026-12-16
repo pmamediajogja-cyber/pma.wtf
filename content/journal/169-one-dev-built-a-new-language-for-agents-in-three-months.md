@@ -1,0 +1,18 @@
+---
+id: "169"
+date: "16 DEC 2026"
+tag: "BUILD / TECH / AGENT-NATIVE FRAMEWORK"
+category: "BUILD / TECH"
+title: "One Dev Built a New Language for Agents in Three Months"
+excerpt: "Expo co-founder Charlie Cheever built Exact, a cross-platform framework with its own agent-first language Contract, mostly solo in about three months — claiming native-equivalent performance across web, iOS, Android, Windows, Mac, and Linux."
+source: "The Pragmatic Engineer"
+url: "https://newsletter.pragmaticengineer.com/p/exact-deepdive"
+tags: ["Exact framework", "Charlie Cheever", "Expo", "Contract language", "cross-platform", "AI coding agents", "Rust"]
+hashtags: ["#Exact", "#Expo", "#CrossPlatform", "#AICoding", "#Rust", "#BuildInPublic"]
+---
+
+Charlie Cheever, co-founder dan CEO Expo — framework yang memproduksikan React Native untuk banyak tim — menghabiskan sekitar tiga bulan membangun Exact, framework aplikasi lintas platform yang menargetkan web, iOS, Android, Windows, Mac, dan Linux sekaligus dengan klaim performa setara native. Yang membuatnya bukan sekadar framework baru: Exact berjalan di atas bahasa pemrograman baru bernama Contract, yang dirancang khusus untuk ditulis agen AI, bukan manusia. Ini membalik kebijaksanaan lama bahwa bahasa baru pasti mati karena tidak ada di data pelatihan model. Cheever menemukan agen justru belajar dari pesan error compiler, jadi ia menjadikan pesan error itu warga kelas satu — compiler menolak tebakan yang salah dan menunjukkan idiom yang benar, sehingga agen menguasai bahasa yang belum pernah ia lihat lewat trial and error. Exact dirilis publik November 2026 dalam status pre-alpha, dan bulan ini intinya ditulis ulang lagi sebagai Exact v3, termasuk mesin JavaScript buatannya sendiri untuk menggantikan Hermes dari Meta.
+
+Cara membangunnya sama radikalnya dengan produknya. Cheever menjalankan agen di 19 mesin berbeda — Mac Studio, Mac Mini, MacBook, mini PC Linux, box sewaan di Jerman, mesin Windows, plus iPhone dan Android fisik — yang saling terhubung dan dipilih sendiri oleh agen sesuai kebutuhan tugas, dari benchmark sampai debugging di perangkat asli. Repositorinya mencatat 5.600 commit hanya di bulan November, sekitar 180 per hari, 75 persen dari Cheever sendiri. Fondasinya adalah Linked Literate Programming: sekitar 2.000 file markdown saling terhubung berisi catatan riset, RFC, spec, explainer, dan prinsip — dan spec itulah yang ia sebut source code sebenarnya, karena dari situlah agen bisa menulis ulang Exact dari nol dalam hitungan bulan. Di sisi teknis, Contract membuat dependensi antara UI, state aplikasi, event sistem operasi, dan aksi pengguna terlihat eksplisit di seluruh stack, dipadukan Rust dan runtime yang digenerate untuk tiap sistem operasi; target performanya bukan lagi React Native, melainkan SwiftUI dan Jetpack Compose.
+
+Pandangan PMA: yang penting dari Exact bukan klaim enam platformnya — itu masih pre-alpha dan belum terverifikasi independen, jadi jangan buru-buru memindahkan aplikasi produksi ke sana. Yang penting adalah runtuhnya dua asumsi lama sekaligus: membuat bahasa baru tidak lagi butuh tim dan bertahun-tahun, dan bahasa tidak lagi harus dioptimalkan untuk pembaca manusia. Kalau compiler bisa mengajar agen lewat pesan errornya, maka keunggulan bahasa populer karena data pelatihan menyusut drastis, dan yang menang adalah bahasa yang paling bisa diverifikasi mesin. Pelajaran buat builder lokal: spec tertulis yang rapi sekarang bukan dokumentasi pelengkap, melainkan aset utama — karena spec yang bagus bisa digenerate ulang jadi kode kapan pun, sementara kode tanpa spec cuma bisa dibaca dan ditakuti. Exact mungkin gagal sebagai framework, tapi cara ia dibangun sudah jadi cetak biru bagaimana software akan dibuat.
