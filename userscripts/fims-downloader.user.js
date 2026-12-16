@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FIMS Downloader - Modern Dark UI
 // @namespace    pma.fims.download
-// @version      2.8.26
+// @version      2.8.27
 // @updateURL    https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @downloadURL  https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-downloader.user.js
 // @description  FIMS Downloader v2.8.13 - Tema panel disamakan dengan AHU Autofill; shortcut keyboard Alt+Shift+S (Scan) dan Alt+Shift+D (Download); tiap kontrak diunduh ke folder sendiri "{NoKontrak} - {NAMA CUSTOMER}" di dalam folder Downloads (via GM_download, fallback ke cara lama bila tidak tersedia); setelah download selesai OTOMATIS kembali ke daftar dalam 3 detik TANPA ganti alamat (history.back saja — navigasi ganti URL ke daftar TERBUKTI terpental ke login, jadi fallback URL DIHAPUS; kalau tab dibuka terpisah dari daftar, tidak ada navigasi otomatis, banner menyuruh tutup tab ini). Logika download v2.8.8 dipertahankan: panel tetap MENUNGGU tiap tombol Download benar-benar terpicu (rename diterapkan) sebelum pindah ke file berikut.
@@ -770,7 +770,7 @@
       '<div id="fims-dl-head-v26" style="background:linear-gradient(135deg,#0b1220,#1f2937);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #273449">' +
         '<div style="display:flex;align-items:center;gap:7px;min-width:0">' +
           '<div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">↓</div>' +
-          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.26</div></div>' +
+          '<div style="min-width:0"><div style="font-size:12px;font-weight:700;letter-spacing:0">FIMS Downloader</div><div class="fims-muted" style="font-size:9px;margin-top:1px">v2.8.27</div></div>' +
         '</div>' +
         '<button id="fims-dl-min-v26" class="fims-action" title="Minimize / kembalikan" style="padding:3px 8px;background:#273449;color:#d1d5db;border:1px solid #3b475b">—</button>' +
       '</div>' +
@@ -806,7 +806,7 @@
         '<div style="display:grid;gap:7px;background:linear-gradient(160deg,#0b1220,#132033);border:1px solid #1d4ed8;border-radius:12px;padding:9px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#93c5fd">ANTREAN DOWNLOAD</span><span id="fims-dl-antrean-info-v26" style="font-size:10px;font-weight:700;color:#0b1220;background:#34d399;border-radius:99px;padding:1px 8px"></span></div>' +
           '<div id="fims-dl-antrean-cur-v26" style="font-size:14px;font-weight:800;color:#f9fafb;line-height:1.3;overflow-wrap:anywhere">—</div>' +
-          '<textarea id="fims-dl-antrean-v26" rows="4" style="width:100%;padding:8px;border:1px solid #2d3b50;border-radius:9px;font-size:11px;background:#0b1220;color:#f9fafb" placeholder="Satu nomor kontrak per baris"></textarea>' +
+          '<textarea id="fims-dl-antrean-v26" rows="4" style="width:100%;padding:8px;border:1px solid #2d3b50;border-radius:9px;font-size:11px;background:#0b1220;color:#f9fafb" placeholder="Satu baris: nomor kontrak|nama customer"></textarea>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' +
             '<button id="fims-dl-start-v26" class="fims-action" style="height:40px;padding:8px;background:#059669;border:1px solid #10b981;color:#fff;font-size:12px;font-weight:800;border-radius:10px">\u25b6 Mulai (Alt+S)</button>' +
             '<button id="fims-dl-next-v26" class="fims-action" style="height:40px;padding:8px;background:#2563eb;border:1px solid #3b82f6;color:#fff;font-size:12px;font-weight:800;border-radius:10px">Next \u25b6 (Alt+D)</button>' +
@@ -1353,15 +1353,20 @@
     if (antreanBusy || !antreanCur()) return;
     antreanBusy = true;
     try {
-      const name = antreanCur();
+      // v2.8.27: antrean format "nomor kontrak|nama customer".
+      // Cari pakai nomor kontrak, lalu verifikasi nama di baris hasil
+      // harus cocok sebelum klik detail.
+      const parts = antreanCur().split('|');
+      const kontrak = (parts[0] || '').trim();
+      const name = (parts[1] || '').trim();
       const inp = findFilterInput();
       if (!inp) { log('Filter pencarian tidak ketemu di halaman ini.'); return; }
-      log('Antrean: cari "' + name + '" (sisa ' + antrean.queue.length + ')...');
+      log('Antrean: cari kontrak "' + kontrak + '"' + (name ? ' (' + name + ')' : '') + ' (sisa ' + antrean.queue.length + ')...');
       // v2.8.17: kosongkan filter dulu + tunggu, halaman daftar hasil
       // history.back (bfcache) masih menyimpan filter nama sebelumnya.
       inp.focus(); setInputValue(inp, '');
       await sleepMs(600);
-      setInputValue(inp, name);
+      setInputValue(inp, kontrak.replace(/-F$/i, ''));
       await sleepMs(600);
       let btn = null;
       // v2.8.23: tombol cari FIMS itu ikon kaca pembesar tanpa teks,
@@ -1383,26 +1388,31 @@
       // tunggu hasil: tepat 1 baris nama sama
       for (let t = 0; t < 40; t++) {
         await sleepMs(500);
-        const key = normUp(name).replace(/-F$/, '');
+        const key = normUp(kontrak).replace(/-F$/, '');
         const rows = Array.from(document.querySelectorAll('table tbody tr'))
           .filter((tr) => normUp(tr.innerText).indexOf(key) !== -1);
+        if (rows.length === 1 && name && normUp(rows[0].innerText).indexOf(normUp(name)) === -1) {
+          log('\u26a0 Kontrak ' + kontrak + ' ketemu tapi nama di baris TIDAK cocok dengan "' + name + '". Berhenti, tidak klik apa pun. Periksa manual.');
+          antrean.auto = false; antreanSave();
+          return;
+        }
         if (rows.length === 1) {
           const cells = rows[0].querySelectorAll('td');
           const last = cells[cells.length - 1];
           const eye = last ? last.querySelector('a, button, i, svg, span') : null;
           if (eye) {
             antrean.stage = 'download'; antreanSave();
-            log('Ketemu 1 baris. Masuk detail "' + name + '"...');
+            log('Ketemu 1 baris, nama cocok. Masuk detail "' + (name || kontrak) + '"...');
             eye.click();
             return;
           }
         } else if (rows.length > 1) {
-          log('\\u26a0 Hasil pencarian "' + name + '" lebih dari 1 baris (' + rows.length + '). Berhenti, tidak klik apa pun. Periksa manual.');
+          log('\\u26a0 Hasil pencarian kontrak "' + kontrak + '" lebih dari 1 baris (' + rows.length + '). Berhenti, tidak klik apa pun. Periksa manual.');
           antrean.auto = false; antreanSave();
           return;
         }
       }
-      log('\\u26a0 "' + name + '" tidak ketemu di daftar setelah 20 detik. Berhenti.');
+      log('\\u26a0 Kontrak "' + kontrak + '" tidak ketemu di daftar setelah 20 detik. Berhenti.');
       antrean.auto = false; antreanSave();
     } finally { antreanBusy = false; }
   }
