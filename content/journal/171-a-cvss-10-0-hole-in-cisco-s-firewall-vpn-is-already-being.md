@@ -1,0 +1,18 @@
+---
+id: "171"
+date: "17 DEC 2026"
+tag: "CYBERSECURITY / VULNERABILITY"
+category: "CYBERSECURITY"
+title: "A CVSS 10.0 Hole in Cisco's Firewall VPN Is Already Being Exploited"
+excerpt: "Cisco warns that CVE-2026-131524, a maximum-severity flaw in the VPN web server of its ASA and FTD firewalls, lets unauthenticated attackers run code as root — and it has been exploited in the wild since November, with no workaround available."
+source: "BleepingComputer"
+url: "https://www.bleepingcomputer.com/news/security/cisco-warns-of-max-severity-asa-ftd-firewall-flaw-exploited-in-attacks/"
+tags: ["Cisco", "CVE-2026-131524", "ASA firewall", "FTD", "VPN vulnerability", "remote code execution", "zero-day"]
+hashtags: ["#Cisco", "#Cybersecurity", "#Vulnerability", "#Firewall", "#InfoSec"]
+---
+
+Cisco memperingatkan kerentanan remote code execution dengan skor maksimum CVSS 10.0 pada perangkat lunak Secure Firewall ASA dan FTD, dilacak sebagai CVE-2026-131524. Celahnya ada di penanganan buffer internal pada VPN web server — komponen yang menjawab koneksi VPN karyawan dari internet. Penyerang jarak jauh tanpa akun apa pun cukup mengirim request HTTP yang dirancang khusus untuk membuat perangkat crash, atau lebih buruk: menjalankan kode arbitrer sebagai root dan mengambil alih firewall sepenuhnya. Perangkat yang rentan adalah yang menjalankan rilis terdampak dengan IKEv2 Remote Access VPN (client services) atau SSL VPN aktif; Secure Firewall Management Center (FMC) dinyatakan tidak terdampak. Ini skenario terburuk untuk perangkat edge: alat yang tugasnya menjaga gerbang jaringan justru menjadi pintu masuknya, dan karena posisinya di perbatasan, firewall yang dikuasai penyerang membuka jalan ke seluruh jaringan internal di belakangnya.
+
+Yang membuat kasus ini lebih mengkhawatirkan adalah kronologinya. Cisco menemukan celah ini saat menangani kasus support TAC dan mengetahui eksploitasi aktifnya sudah terjadi sejak November 2026 — berminggu-minggu sebelum advisory publik terbit pada 16 Desember. Perbaikannya sebenarnya sudah diam-diam termasuk dalam rilis security hardening September 2026, tetapi tanpa pengungkapan saat itu, admin yang melewatkan update "hardening" rutin tidak punya alasan untuk buru-buru. Cisco juga tidak membagikan detail serangan: kapan dimulai, siapa pelakunya, dan apakah ada firewall yang benar-benar berhasil dikuasai. Tidak ada workaround untuk CVE-2026-131524; satu-satunya jalan adalah upgrade ke rilis yang sudah diperbaiki, dan Cisco menyarankan langsung ke rilis dalam advisory SSL VPN terpisah karena rilis September belum menutup celah SSL VPN lain yang diumumkan bersamaan. Admin bisa memeriksa konfigurasi lewat perintah show running-config dan mencocokkan versi lewat Cisco Software Checker.
+
+Pandangan PMA: pelajaran paling mahal dari insiden ini bukan skor 10.0-nya, melainkan celah antara "patch sudah tersedia" dan "patch benar-benar terpasang". Perbaikan yang dirilis diam-diam tanpa label kerentanan akan selalu kalah prioritas dari pekerjaan lain, dan penyerang memanfaatkan persis jeda itu — mereka sudah mengeksploitasi sejak November sementara banyak admin baru tahu di pertengahan Desember. Untuk tim IT dan pengelola jaringan di mana pun, termasuk kantor-kantor kecil di Indonesia yang masih mengandalkan ASA lama untuk VPN karyawan: perlakukan update firmware firewall sebagai pekerjaan darurat, bukan agenda kuartalan, dan kalau perangkatmu belum ter-update sejak November, anggap saja ia mungkin sudah disentuh — upgrade menutup lubangnya, tapi tidak mengeluarkan penyerang yang sudah masuk. Periksa log, rotasi kredensial VPN, dan jangan menunggu advisory berikutnya untuk bergerak.
