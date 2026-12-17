@@ -5,6 +5,30 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 102',
+    title: 'LUPA PIN DI DEPAN KASIR',
+    premise: 'Bro mau bayar QRIS tapi lupa PIN e-wallet, salah dua kali, percobaan terakhir antrean ikut nahan napas kayak buka brankas.',
+    date: '17 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1AIifK-SmNRM_kMyuJ-RuVjxQDgRhfT9l&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1y5tm9qQ-IuB32SvD0V-nWsORGkrzMK3x&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1sp7yB2Ho_YlWD6nYcvqduv4uj1VU-zcO&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 101',
+    title: 'SCAN QRIS GAGAL TERUS',
+    premise: 'Bro mau bayar QRIS di warung kopi, kamera HP buram, scan lima kali nggak kebaca, akhirnya bayar tunai pakai uang receh.',
+    date: '16 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1vmbotxawI_WpsCGMg-K3RcDuih4Yp7gv&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1SpS7Wj0eOu8E5WP23bIk69TWdDYDYlHb&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1EQtBH1S21PVtXqbrXLqEQBLmsSGO2srU&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 100',
     title: 'SALDO KURANG SERIBU',
     premise: 'Bro antre di kasir minimarket, total Rp47.000, saldo e-wallet cuma Rp46.000, transfer dulu sambil ditatap antrean, akhirnya berhasil bayar.',
