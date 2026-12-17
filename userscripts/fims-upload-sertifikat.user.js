@@ -1,10 +1,10 @@
 // ==UserScript==
-// @name         FIMS Upload Sertifikat - Antrean Nama
+// @name         FIMS Upload Sertifikat - Antrean Kontrak
 // @namespace    pma.fims.upload-sertifikat
-// @version      1.0.8
+// @version      1.0.9
 // @updateURL    https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-upload-sertifikat.user.js
 // @downloadURL  https://raw.githubusercontent.com/pmamediajogja-cyber/pma.wtf/rebuild-v2/userscripts/fims-upload-sertifikat.user.js
-// @description  Antrean nama -> filter Nama Customer -> klik ikon mata (Detail Fiducia) -> verifikasi nama -> klik Upload kolom Sertifikat di Daftar Collateral -> BERHENTI, user memilih file sendiri. Alt+U = mulai/lanjut nama berikutnya setelah upload selesai (kembali ke daftar via history.back, tanpa refresh/ganti URL). Berhenti bila nama tidak cocok persis / hasil pencarian tidak tunggal.
+// @description  Antrean "nomor kontrak|nama customer" -> cari nomor kontrak di daftar Fiducia (filter No Kontrak bila ada, else kotak pencarian daftar) -> verifikasi tepat 1 baris + nama cocok (tidak cocok = berhenti, tidak klik, antrean tidak dihapus) -> klik ikon mata -> jeda 2 detik -> klik Upload kolom Sertifikat -> BERHENTI di dialog pilih file, user memilih sendiri. Alt+S mulai/lanjut, Alt+D Next setelah upload selesai (Validasi Dokumen + hapus antrean no.1 + history.back).
 // @match        https://fims.fifgroup.co.id/fims/fiducia/*
 // @grant        none
 // @run-at       document-idle
@@ -18,6 +18,11 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function norm(s) { return (s || '').replace(/\s+/g, ' ').trim().toUpperCase(); }
   function cur() { return state.queue[0] || ''; }
+  // v1.0.9: antrean format "nomor kontrak|nama customer" (nama bisa dobel,
+  // yang sudah RCE bisa salah baris) — pola FIMS Downloader v2.8.27.
+  function curKontrak() { return (cur().split('|')[0] || '').trim(); }
+  function curNama() { return (cur().split('|')[1] || '').trim(); }
+  function curLabel() { return curNama() ? curNama() + ' (' + curKontrak() + ')' : cur(); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function waitFor(fn, timeout) {
     var t0 = Date.now();
@@ -38,21 +43,21 @@
 
   // ---------- panel ----------
   var panel = document.createElement('div');
-  panel.id = 'fims-up-panel-v108';
+  panel.id = 'fims-up-panel-v109';
   panel.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:999999;width:320px;' +
     'background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:18px;' +
     'font-family:Inter,Arial,sans-serif;font-size:13px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)';
   panel.innerHTML =
-    '<div id="fims-up-drag" style="font-weight:800;font-size:14px;cursor:move;user-select:none" title="Geser untuk memindah panel">FIMS Upload Sertifikat <span style="color:#9ca3af;font-weight:600">v1.0.8</span></div>' +
+    '<div id="fims-up-drag" style="font-weight:800;font-size:14px;cursor:move;user-select:none" title="Geser untuk memindah panel">FIMS Upload Sertifikat <span style="color:#9ca3af;font-weight:600">v1.0.9</span></div>' +
     '<div id="fims-up-now" style="margin:8px 0;padding:10px;background:#0b1220;border:1px solid #374151;border-radius:12px;min-height:34px"></div>' +
-    '<textarea id="fims-up-queue" rows="5" placeholder="Antrean nama, satu nama per baris (urut akta)" ' +
+    '<textarea id="fims-up-queue" rows="5" placeholder="Antrean: nomor kontrak|nama customer, satu per baris (urut akta)" ' +
     'style="width:100%;box-sizing:border-box;background:#0b1220;color:#f9fafb;border:1px solid #374151;border-radius:12px;padding:8px"></textarea>' +
     '<div style="display:flex;gap:8px;margin-top:8px">' +
     '<button id="fims-up-go" style="flex:1;background:#059669;color:#fff;border:0;border-radius:12px;padding:10px;font-weight:700;cursor:pointer">Mulai / Lanjut (Alt+S)</button>' +
     '<button id="fims-up-reset" style="background:#374151;color:#f9fafb;border:0;border-radius:12px;padding:10px;cursor:pointer">Reset</button></div>' +
     '<button id="fims-up-next" style="width:100%;margin-top:8px;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;cursor:pointer">Next &#9654; Antrian Berikutnya (Alt+D)</button>' +
     '<div id="fims-up-log" style="margin-top:8px;color:#d1d5db;font-size:12px;line-height:1.5;max-height:110px;overflow:auto"></div>' +
-    '<div style="margin-top:8px;color:#9ca3af;font-size:11px">Script berhenti di dialog pilih file — file dipilih sendiri. Setelah upload selesai, klik Next (Alt+D) untuk nama berikutnya.</div>';
+    '<div style="margin-top:8px;color:#9ca3af;font-size:11px">Script berhenti di dialog pilih file — file dipilih sendiri. Setelah upload selesai, klik Next (Alt+D) untuk antrean berikutnya.</div>';
   document.body.appendChild(panel);
   var elNow = panel.querySelector('#fims-up-now');
   var elQueue = panel.querySelector('#fims-up-queue');
@@ -63,8 +68,9 @@
   }
   function render() {
     elNow.innerHTML = cur()
-      ? '<div style="color:#9ca3af;font-size:11px">ANTRIAN NO. 1 &middot; SISA ' + state.queue.length + ' NAMA</div>' +
-        '<div style="font-weight:800;font-size:16px">' + cur() + '</div>'
+      ? '<div style="color:#9ca3af;font-size:11px">ANTRIAN NO. 1 &middot; SISA ' + state.queue.length + '</div>' +
+        '<div style="font-weight:800;font-size:16px">' + (curNama() || curKontrak()) + '</div>' +
+        (curNama() ? '<div style="color:#9ca3af;font-size:12px">' + curKontrak() + '</div>' : '')
       : '<div style="color:#9ca3af">Belum ada antrean / sudah selesai semua.</div>';
   }
   render();
@@ -110,16 +116,41 @@
   function isDetail() {
     return document.body.innerText.indexOf('Daftar Collateral') !== -1;
   }
-  function findNameFilterInput() {
-    var inputs = Array.prototype.slice.call(document.querySelectorAll('input'));
-    // input teks di dekat label/select "Nama Customer"
-    for (var i = 0; i < inputs.length; i++) {
-      var inp = inputs[i];
-      if (inp.type && inp.type !== 'text' && inp.type !== 'search') continue;
-      var box = inp.closest('div');
-      for (var d = 0; d < 4 && box; d++) {
-        if ((box.innerText || '').indexOf('Nama Customer') !== -1) return inp;
-        box = box.parentElement;
+  function findFilterInput() {
+    // v1.0.9 pola Downloader v2.8.27: utamakan filter No Kontrak,
+    // kalau tidak ada kotak pencarian daftar diisi nomor kontrak.
+    // JANGAN ambil input panel sendiri.
+    var inputs = Array.prototype.slice.call(document.querySelectorAll('input'))
+      .filter(function (inp) { return !inp.closest('#fims-up-panel-v109'); });
+    var i, ph;
+    for (i = 0; i < inputs.length; i++) {
+      ph = norm(inputs[i].placeholder);
+      if (ph.indexOf('KONTRAK') !== -1) return inputs[i];
+    }
+    for (i = 0; i < inputs.length; i++) {
+      ph = norm(inputs[i].placeholder);
+      if (ph.indexOf('NAMA') !== -1) return inputs[i];
+    }
+    var labels = Array.prototype.slice.call(document.querySelectorAll('label, div, span, p'))
+      .filter(function (el) { return !el.closest('#fims-up-panel-v109'); });
+    for (i = 0; i < labels.length; i++) {
+      var t = norm(labels[i].textContent);
+      if (t === 'NO KONTRAK' || t === 'NOMOR KONTRAK' || t === 'NAMA CUSTOMER') {
+        var box = labels[i].parentElement;
+        for (var d = 0; d < 4 && box; d++) {
+          var inp = box.querySelector('input');
+          if (inp) return inp;
+          box = box.parentElement;
+        }
+      }
+    }
+    for (i = 0; i < inputs.length; i++) {
+      var inp2 = inputs[i];
+      if (inp2.type && inp2.type !== 'text' && inp2.type !== 'search') continue;
+      var box2 = inp2.closest('div');
+      for (var d2 = 0; d2 < 4 && box2; d2++) {
+        if ((box2.innerText || '').indexOf('Nama Customer') !== -1) return inp2;
+        box2 = box2.parentElement;
       }
     }
     return null;
@@ -142,14 +173,12 @@
     inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     return false;
   }
-  function findRow(name) {
+  function findRowKontrak(kontrak) {
+    var key = norm(kontrak).replace(/-F$/, '');
     var rows = document.querySelectorAll('table tbody tr');
     var hits = [];
     rows.forEach(function (tr) {
-      var cells = tr.querySelectorAll('td');
-      for (var i = 0; i < cells.length; i++) {
-        if (norm(cells[i].innerText) === norm(name)) { hits.push(tr); break; }
-      }
+      if (norm(tr.innerText).indexOf(key) !== -1) hits.push(tr);
     });
     return hits;
   }
@@ -231,9 +260,9 @@
           var done = state.queue.shift();
           state.idx = 0; state.stage = 'search'; save(); render();
           elQueue.value = state.queue.join('\n');
-          log('Selesai: <b>' + done + '</b> — dihapus dari antrean. Sisa ' + state.queue.length + ' nama.');
+          log('Selesai: <b>' + done + '</b> — dihapus dari antrean. Sisa ' + state.queue.length + '.');
           if (!cur()) { log('Semua antrean selesai.'); beep(); return; }
-          log('Lanjut ke: <b>' + cur() + '</b> — kembali ke daftar…');
+          log('Lanjut ke: <b>' + curLabel() + '</b> — kembali ke daftar…');
           history.back();
           await sleep(1200);
           if (isDetail()) { log('Masih di detail. Kembali ke daftar manual, lalu Alt+D.'); return; }
@@ -245,19 +274,26 @@
       }
       // halaman daftar
       state.stage = 'search'; save();
-      var inp = await waitFor(findNameFilterInput, 10000);
-      if (!inp) { log('Filter Nama Customer tidak ketemu. Berhenti.'); return; }
-      log('Mencari: <b>' + cur() + '</b>');
-      setInput(inp, cur());
-      await sleep(400);
+      var inp = await waitFor(findFilterInput, 10000);
+      if (!inp) { log('Filter pencarian tidak ketemu. Berhenti.'); return; }
+      log('Mencari kontrak: <b>' + curLabel() + '</b>');
+      // kosongkan filter dulu (bfcache menyimpan filter sebelumnya)
+      inp.focus(); setInput(inp, '');
+      await sleep(600);
+      setInput(inp, curKontrak().replace(/-F$/i, ''));
+      await sleep(600);
       clickSearch(inp);
       var hits = await waitFor(function () {
-        var h = findRow(cur());
+        var h = findRowKontrak(curKontrak());
         return h.length ? h : null;
-      }, 15000);
-      if (!hits) { log('Nama tidak ketemu di tabel. BERHENTI — cek ejaan/filter tanggal.'); beep(); return; }
-      if (hits.length > 1) { log('Hasil ' + hits.length + ' baris nama sama. BERHENTI — klik manual.'); beep(); return; }
-      log('Ketemu 1 baris, klik ikon mata…');
+      }, 20000);
+      if (!hits) { log('Kontrak tidak ketemu di tabel. BERHENTI — cek filter tanggal.'); beep(); return; }
+      if (hits.length > 1) { log('Hasil ' + hits.length + ' baris kontrak sama. BERHENTI — klik manual.'); beep(); return; }
+      if (curNama() && norm(hits[0].innerText).indexOf(norm(curNama())) === -1) {
+        log('Kontrak ketemu tapi nama di baris TIDAK cocok dengan <b>' + curNama() + '</b>. BERHENTI, tidak klik apa pun, antrean tidak dihapus.');
+        beep(); return;
+      }
+      log('Ketemu 1 baris, nama cocok, klik ikon mata…');
       if (!clickEye(hits[0])) { log('Ikon mata tidak ketemu. Berhenti.'); return; }
       var ok = await waitFor(function () { return isDetail() ? true : null; }, 15000);
       if (!ok) { log('Detail tidak terbuka. Berhenti.'); return; }
@@ -265,7 +301,7 @@
     } finally { busy = false; }
   }
   async function doDetail() {
-    if (!detailNameOk(cur())) {
+    if (!detailNameOk(curNama() || curKontrak())) {
       log('Nama di detail TIDAK sama dengan antrean. BERHENTI, tidak klik apa-apa.');
       beep(); return;
     }
