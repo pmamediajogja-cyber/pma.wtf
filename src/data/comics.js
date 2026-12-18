@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 103',
+    title: 'BATERAI 1% PAS MAU BAYAR',
+    premise: 'Bro antre bayar QRIS dengan baterai HP 1%, panik naikin brightness malah makin boros, berhasil bayar sepersekian detik sebelum HP mati.',
+    date: '18 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1xWk4JhN6KzeePnJYRw5faPy1skenQGRF&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1RBPfhX8XByc3_Ya-aiBePAZObf71SCTk&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1ndt6AFOWZEDNtg3Zo2XEbYHjJW0pqAsX&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 102',
     title: 'LUPA PIN DI DEPAN KASIR',
     premise: 'Bro mau bayar QRIS tapi lupa PIN e-wallet, salah dua kali, percobaan terakhir antrean ikut nahan napas kayak buka brankas.',
