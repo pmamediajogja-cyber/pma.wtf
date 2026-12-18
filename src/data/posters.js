@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-beringharjo',
+    brand: 'PAGI DI BERINGHARJO',
+    niche: 'PASAR BERINGHARJO VOL. 01 art print',
+    tagline: 'Lorong pasar tradisional di pagi hari, tumpukan batik warna-warni dan cahaya masuk dari atap.',
+    signs:
+      'Poster = morning market warmth; Frame mockup = cafe wall',
+    image: 'https://drive.google.com/thumbnail?id=1CXhgaMm94gVwfEuWRgCDZb-Sf1ZW6-8-&sz=w1080',
+    date: '18 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'sewu-di-atas-awan',
     brand: 'SEWU DI ATAS AWAN',
     niche: 'CANDI SEWU VOL. 01 art print',
