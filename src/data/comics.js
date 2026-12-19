@@ -5,6 +5,18 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 104',
+    title: 'SIRUPNYA BELUM KE BELI',
+    premise: 'Kemarin bro membandingkan harga sirup sampai lupa bikin kopi, hari ini gelas dan es sudah siap tapi sirupnya tetap belum kebeli juga.',
+    date: '19 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1Sb1TcorjOEV_tbBSR46AajcKUKIxeIHW&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1gg6VoAsC7tIN41vPqv7EQ1uRrrE2IMek&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1DNbj8EfH_xV6jZQq8BRNCGL9ycCc069m&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 103',
     title: 'BATERAI 1% PAS MAU BAYAR',
     premise: 'Bro antre bayar QRIS dengan baterai HP 1%, panik naikin brightness malah makin boros, berhasil bayar sepersekian detik sebelum HP mati.',
