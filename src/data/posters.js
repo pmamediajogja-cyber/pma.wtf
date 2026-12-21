@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-tamansari',
+    brand: 'PAGI DI TAMANSARI',
+    niche: 'TAMANSARI VOL. 01 art print',
+    tagline: 'Morning light on the old water castle.',
+    signs:
+      'Poster = morning calm; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1MhVHh6q0ikTfOSx-JM3L09Hxbms8yxR1&sz=w1080',
+    date: '21 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'warna-warni-beringharjo',
     brand: 'WARNA-WARNI BERINGHARJO',
     niche: 'PASAR BERINGHARJO VOL. 01 art print',
