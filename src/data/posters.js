@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'malam-di-tamansari',
+    brand: 'MALAM DI TAMANSARI',
+    niche: 'TAMANSARI VOL. 01 art print',
+    tagline: 'The water castle sleeps under the stars.',
+    signs:
+      'Poster = starry night over the water castle; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1R5gMoOeCBNi5pZQwDUZfJ9pGF3nk3Uz-&sz=w1080',
+    date: '22 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'pagi-di-tamansari',
     brand: 'PAGI DI TAMANSARI',
     niche: 'TAMANSARI VOL. 01 art print',
