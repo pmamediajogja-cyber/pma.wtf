@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         AHU Fidusia Autofill v3.10.0-beta26 (layanan.ahu.go.id, Step 1-4 + modal objek & nilai penjaminan)
+// @name         AHU Fidusia Autofill v3.11.2-beta29 (layanan.ahu.go.id, Step 1-4 + modal objek & nilai penjaminan)
 // @namespace    local.ahu-fidusia-autofill
-// @version      3.10.0-beta26
-// @description  BETA: isi Langkah 1 Pemberi dari Excel Template; bila bersih + Dukcapil VALID auto-Selanjutnya ke Langkah 2, isi modal penerima FIF, BERHENTI sebelum Simpan. Setelah user Simpan, auto ke Langkah 3: isi nomor/tanggal akta + jangka waktu, klik Tambah Data, isi modal Perjanjian Pokok, BERHENTI sebelum Simpan. Setelah user Simpan perjanjian, auto ke Langkah 4: isi modal Jenis Objek Jaminan (berserial nomor, kendaraan roda dua), BERHENTI sebelum Simpan. Setelah user Simpan objek, klik +Tambah Nilai Penjaminan, isi modalnya (KURS IDR, Nilai Nominal dari jaminan_fidusia[]), BERHENTI sebelum Simpan. Setelah user Simpan nilai, baca Total Nilai Penjaminan + Harga Voucher dan verifikasi PNBP (di bawah Rp25jt Rp50rb, Rp25jt ke atas Rp75rb). PNBP cocok + tanpa error form + Auto ON: script mencentang S&K sendiri (izin Imam 22-12-2026), jeda hitung mundur 1-2,5 detik (Auto OFF = batal), lalu klik Selanjutnya ke Langkah 5 Konfirmasi Data dan BERHENTI (tidak klik Preview/Selanjutnya/submit/bayar). Auto-Simpan modal (toggle panel, default ON) hanya mengklik Simpan modal bila lengkap+valid. Popup Sukses (berhasil ditambahkan/disimpan) modal Langkah 2-4 di-OK otomatis; popup peringatan/error tidak disentuh.
+// @version      3.11.2-beta29
+// @description  BETA: isi Langkah 1 Pemberi dari Excel Template; bila bersih + Dukcapil VALID auto-Selanjutnya ke Langkah 2, isi modal penerima FIF cepat (jenis-jenis jeda singkat; field Nama langsung dicarikan PT FEDERAL INTERNATIONAL FINANCE lalu script BERHENTI menunggu user klik opsi itu, NPWP keluar = lanjut sendiri), Auto-Simpan modal bila lengkap+valid. Setelah user Simpan, auto ke Langkah 3: isi nomor/tanggal akta + jangka waktu, klik Tambah Data, isi modal Perjanjian Pokok, BERHENTI sebelum Simpan. Setelah user Simpan perjanjian, auto ke Langkah 4: isi modal Jenis Objek Jaminan (berserial nomor, kendaraan roda dua), BERHENTI sebelum Simpan. Setelah user Simpan objek, klik +Tambah Nilai Penjaminan, isi modalnya (KURS IDR, Nilai Nominal dari jaminan_fidusia[]), BERHENTI sebelum Simpan. Setelah user Simpan nilai, baca Total Nilai Penjaminan + Harga Voucher dan verifikasi PNBP (di bawah Rp25jt Rp50rb, Rp25jt ke atas Rp75rb). PNBP cocok + tanpa error form + Auto ON: script mencentang S&K sendiri (izin Imam 22-12-2026), jeda hitung mundur 1-2,5 detik (Auto OFF = batal), lalu klik Selanjutnya ke Langkah 5 Konfirmasi Data dan BERHENTI (tidak klik Preview/Selanjutnya/submit/bayar). Auto-Simpan modal (toggle panel, default ON) hanya mengklik Simpan modal bila lengkap+valid. Popup Sukses (berhasil ditambahkan/disimpan) modal Langkah 2-4 di-OK otomatis; popup peringatan/error tidak disentuh.
 // @match        https://layanan.ahu.go.id/fidusia*
 // @match        https://*.ahu.go.id/fidusia*
 // @grant        none
@@ -147,6 +147,49 @@
  *   halaman konfirmasi + timeout 30 dtk cek berkala; status hijau
  *   "Sampai Langkah 5", tidak error merah, tidak klik Preview/
  *   Selanjutnya sendiri.
+ * Beta29: alur modal penerima diubah lagi (Imam 22-12-2026
+ *   "langsung cari aja PT FEDERAL INTERNATIONAL FINANCE bro, nanti
+ *   ku klik, dan kalo udah keluar npwp berarti udah bisa lanjut
+ *   dan kecepatan pemilihan jenis jenis ini jangan terlalu lambat
+ *   bro, dicepetin aja"). Pemilihan jenis (Korporasi, Korporasi
+ *   Indonesia, Lembaga Keuangan Bukan Bank, Jenis Badan Hukum PT)
+ *   dipercepat jeda singkat 250-500ms antar pilihan, tetap tunggu
+ *   nilai nempel; popup Pilih Jenis Badan Hukum tetap di-OK +
+ *   diulangi sekali. Field Nama: script langsung ketik kata kunci
+ *   penuh "PT FEDERAL INTERNATIONAL FINANCE" + buka menu opsinya,
+ *   lalu BERHENTI menunggu Imam klik opsi itu sendiri (script
+ *   TIDAK klik opsi). Begitu NPWP terisi otomatis (+ No.SK/
+ *   alamat, sinyal pilihan benar) watcher lanjut sendiri:
+ *   email/telepon FIF tertanam + kantor cabang Yogyakarta,
+ *   Auto-Simpan, popup Sukses auto-OK, auto-Selanjutnya Langkah 3.
+ *   Modal tidak ditutup script, tidak ada Escape.
+ * Beta28: perbaikan pencarian nama FIF (beta27 gagal live Imam
+ *   22-12-2026: opsi persis belum muncul lalu modal tertutup).
+ *   Penyebab: beta27 menekan Escape untuk menutup menu pencarian,
+ *   Escape itu ikut menutup modal MUI; pencarian async juga kurang
+ *   sabar (ketik per 4 karakter, ganti kata kunci buru-buru).
+ *   Sekarang: klik field Nama, tunggu menu benar-benar terbuka,
+ *   ketik "FEDERAL INTER" pelan per karakter (alur persis Imam:
+ *   ketik federal inter, lalu klik PT FEDERAL INTERNATIONAL
+ *   FINANCE), tunggu opsi + loading async selesai sampai 8 dtk,
+ *   klik HANYA opsi persis. Fallback kata kunci "FEDERAL" lalu
+ *   nama lengkap hanya bila FEDERAL INTER gagal. Menu tertutup
+ *   sendiri = dibuka lagi, modal TIDAK ditutup, tidak ada
+ *   Escape/Enter/klik luar. Tetap tidak ketemu = berhenti modal
+ *   tetap terbuka minta klik manual, watcher lanjut sendiri.
+ *   Log panel tiap percobaan: kata kunci + jumlah opsi muncul.
+ * Beta27: nama penerima PT FEDERAL INTERNATIONAL FINANCE dipilih
+ *   SCRIPT sendiri (Imam 22-12-2026 "pada saat menunggu input
+ *   federal fif bisa kamu aja gak?", keputusan beta18 user klik
+ *   sendiri dibatalkan). Script buka dropdown Nama, ketik
+ *   "FEDERAL INTER", tunggu opsi, klik HANYA opsi yang teksnya
+ *   persis "PT FEDERAL INTERNATIONAL FINANCE" (opsi mirip/anak
+ *   perusahaan lain tidak diklik), lalu tunggu NPWP/No.SK/alamat
+ *   terisi otomatis sebagai verifikasi. Opsi persis tidak ketemu
+ *   setelah beberapa kali coba perlahan = berhenti, status jelas
+ *   minta klik manual (fallback); begitu user memilih manual,
+ *   watcher/Isi record melanjutkan email/telepon/cabang +
+ *   Auto-Simpan + popup Sukses auto-OK + auto-Selanjutnya.
  *
  * Perbaikan beta2/beta3 (tes live 21-12-2026):
  * - Email WAJIB: bila email_pemberi DAN fallback panel kosong/tidak valid,
@@ -183,12 +226,12 @@
     <div class="ahu-head">
       <div style="display:flex;align-items:center;gap:7px;min-width:0">
         <div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">✓</div>
-        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700">AHU Fidusia Autofill</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v3.10.0-beta26 · layanan.ahu.go.id Step 1–5</div></div>
+        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700">AHU Fidusia Autofill</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v3.11.2-beta29 · layanan.ahu.go.id Step 1–5</div></div>
       </div>
       <button type="button" id="ahuMin" title="Minimalkan">−</button>
     </div>
     <div id="ahuBody">
-      <button type="button" id="ahuCopyFederal" title="Klik untuk menyalin teks"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">FEDERAL INTER</span><span style="font-size:11px;font-weight:500;flex:none">Klik untuk salin</span></button>
+      <button type="button" id="ahuCopyFederal" title="Klik untuk menyalin teks"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">PT FEDERAL INTERNATIONAL FINANCE</span><span style="font-size:11px;font-weight:500;flex:none">Klik untuk salin</span></button>
       <div id="ahuSummary" class="ahu-note" aria-live="polite">Excel: belum dipilih</div>
       <label class="ahu-label">Batch (kolom REQ)
         <select id="ahuBatch"><option value="" selected>Semua record</option></select></label>
@@ -279,15 +322,15 @@
     b.style.display = hidden ? '' : 'none';
     $('#ahuMin').textContent = hidden ? '−' : '+';
   });
-  // beta10 adopsi panel lama: salin FEDERAL INTER, drag header, skala grip.
+  // beta10 adopsi panel lama: salin PT FEDERAL INTERNATIONAL FINANCE, drag header, skala grip.
   $('#ahuCopyFederal').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText('FEDERAL INTER'); status('Teks FEDERAL INTER berhasil disalin.'); }
+    try { await navigator.clipboard.writeText('PT FEDERAL INTERNATIONAL FINANCE'); status('Teks PT FEDERAL INTERNATIONAL FINANCE berhasil disalin.'); }
     catch (_) {
       const h = document.createElement('textarea');
-      h.value = 'FEDERAL INTER'; h.style.position = 'fixed'; h.style.opacity = '0';
+      h.value = 'PT FEDERAL INTERNATIONAL FINANCE'; h.style.position = 'fixed'; h.style.opacity = '0';
       document.body.appendChild(h); h.select();
       const ok = document.execCommand('copy'); h.remove();
-      status(ok ? 'Teks FEDERAL INTER berhasil disalin.' : 'Salin teks FEDERAL INTER secara manual.', !ok);
+      status(ok ? 'Teks PT FEDERAL INTERNATIONAL FINANCE berhasil disalin.' : 'Salin teks PT FEDERAL INTERNATIONAL FINANCE secara manual.', !ok);
     }
   });
   const PANEL_KEY = 'pma_ahu_v3_panel_rect';
@@ -806,7 +849,8 @@
   // Isi modal Tambah Penerima Fidusia korporasi FIF, BERHENTI sebelum
   // Simpan. Email/HP penerima dari panel (diisi user sekali, tersimpan
   // lokal, tidak di-hardcode); kosong/tidak valid = berhenti + sorot.
-  // Sinyal user sudah memilih PT FEDERAL INTERNATIONAL FINANCE di modal.
+  // Sinyal nama PT FEDERAL INTERNATIONAL FINANCE sudah terpilih di modal
+  // (diklik Imam beta29; NPWP keluar = sinyal pilihan benar).
   // Jangan bergantung satu sinyal: nilai react-select Nama bisa kosong/
   // telat render, NPWP/No.SK bisa telat satu-satu.
   function sinyalFifModal(dialog) {
@@ -824,10 +868,13 @@
     return { nama, npwp, sk, fif };
   }
 
-  // Beta23: urutan modal penerima perlahan. Terlalu cepat = nilai tampil
-  // di react-select tapi state form belum kesimpan, popup "Perhatian!
-  // Pilih Jenis Badan Hukum" muncul (tes live Imam 22-12-2026).
-  const jedaPanjang = () => sleep(900 + Math.random() * 700); // 0,9-1,6 dtk
+  // Beta23: urutan modal penerima perlahan (terlalu cepat = popup
+  // "Perhatian! Pilih Jenis Badan Hukum"). Beta29 (Imam 22-12-2026
+  // "kecepatan pemilihan jenis jenis ini jangan terlalu lambat bro,
+  // dicepetin aja"): jeda singkat 250-500ms antar pilihan jenis,
+  // tetap tunggu nilai benar-benar nempel sebelum lanjut. Popup
+  // Pilih Jenis Badan Hukum tetap di-OK + pilihan PT diulangi sekali.
+  const jedaCepat = () => sleep(250 + Math.random() * 250); // 250-500ms
   function popupBadanHukum() {
     return [...document.querySelectorAll('.swal2-popup, [role="alertdialog"], [role="dialog"]')]
       .find(el => visible(el) && !panel.contains(el)
@@ -840,13 +887,13 @@
     const ok = [...pop.querySelectorAll('button')]
       .find(b => visible(b) && norm(b.textContent) === 'OK')
       || pop.querySelector('.swal2-confirm, button');
-    if (ok) { await jedaPanjang(); ok.click(); }
+    if (ok) { await jedaCepat(); ok.click(); }
     await waitFor(() => !popupBadanHukum(), 5000, 250);
-    await jedaPanjang();
-    log.push('ℹ Popup "Pilih Jenis Badan Hukum" ditutup script (OK), pilihan PT diulangi perlahan');
+    await jedaCepat();
+    log.push('ℹ Popup "Pilih Jenis Badan Hukum" ditutup script (OK), pilihan PT diulangi');
     return true;
   }
-  // Select native modal penerima: tunggu aktif, jeda, pasang, tunggu nilai
+  // Select native modal penerima: tunggu aktif, jeda singkat, pasang, tunggu nilai
   // benar-benar nempel + field berikutnya aktif, jeda lagi.
   async function setSelectPenerimaSlow(id, value, label, nextId, log) {
     const el = await waitFor(() => { const e = byId(id); return e && !e.disabled ? e : null; }, 10000, 300);
@@ -855,16 +902,16 @@
       if (![...el.options].some(o => o.value === value)) {
         log.push(`✗ ${label}: opsi "${value}" tidak ada`); return false;
       }
-      await jedaPanjang();
-      el.focus(); await sleep(350);
+      await jedaCepat();
+      el.focus(); await sleep(150);
       setNative(el, value);
-      await sleep(500); el.blur();
+      await sleep(250); el.blur();
     }
     const nempel = await waitFor(() => byId(id)?.value === value, 8000, 300);
     if (!nempel) { log.push(`✗ ${label}: nilai tidak nempel, pilih manual`); return false; }
     log.push(`✓ ${label}`);
     if (nextId) await waitFor(() => { const n = byId(nextId); return n && !n.disabled ? n : null; }, 8000, 300);
-    await jedaPanjang();
+    await jedaCepat();
     return true;
   }
   // Jenis Badan Hukum PT lewat klik opsi react-select asli: buka menu
@@ -893,17 +940,17 @@
         const clear = box.querySelector?.('[class*="clearIndicator"], [aria-label="Clear"], [class*="indicatorContainer"] svg');
         if (clear && box.querySelectorAll('input[role="combobox"]').length <= 1) {
           (clear.closest('[class*="indicator"]') || clear).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-          await jedaPanjang();
+          await jedaCepat();
           break;
         }
         box = box.parentElement;
       }
       await waitFor(() => !sudahPT(), 4000, 300);
-      await jedaPanjang();
+      await jedaCepat();
     }
-    await jedaPanjang();
+    await jedaCepat();
     const inp2 = regionInput('Jenis Badan Hukum', dialog) || input;
-    inp2.focus(); await sleep(500);
+    inp2.focus(); await sleep(250);
     // Buka menu: klik kontrol react-select (induk input), bukan ketik teks.
     let control = inp2;
     for (let i = 0; i < 6 && control; i++) {
@@ -911,7 +958,7 @@
       control = control.parentElement;
     }
     (control || inp2).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    await sleep(600);
+    await sleep(300);
     let opt = await waitFor(() => {
       for (const m of document.querySelectorAll('[class*="-menu"], [role="listbox"]')) {
         const hit = [...m.querySelectorAll('[role="option"], [class*="-option"]')]
@@ -933,9 +980,9 @@
       }, 8000, 300);
     }
     if (!opt) { log.push('✗ Jenis Badan Hukum: opsi PT tidak ketemu, pilih manual'); return false; }
-    await jedaPanjang();
+    await jedaCepat();
     opt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    await sleep(450);
+    await sleep(200);
     opt.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
     opt.click();
     // Tunggu nilai nempel + Nama aktif + stabil tanpa popup.
@@ -945,14 +992,97 @@
       const n = regionInput('Nama', dialog);
       return n && !n.disabled ? n : null;
     }, 10000, 350);
-    await jedaPanjang();
+    await jedaCepat();
     if (!siap || popupBadanHukum()) return false;
     log.push('✓ Jenis Badan Hukum: Perseroan Persekutuan Modal (PT)');
     return true;
   }
+
+  // Beta29: field Nama langsung dicarikan kata kunci penuh
+  // "PT FEDERAL INTERNATIONAL FINANCE" oleh script, menu opsi
+  // dibuka, lalu script BERHENTI menunggu Imam klik opsi itu
+  // sendiri (Imam 22-12-2026 "langsung cari aja PT FEDERAL
+  // INTERNATIONAL FINANCE bro, nanti ku klik, dan kalo udah keluar
+  // npwp berarti udah bisa lanjut"). Script TIDAK klik opsi nama.
+  // Begitu Imam klik dan NPWP terisi otomatis (+ No.SK/alamat),
+  // watcher memanggil fillPenerimaModal lagi dan alur lanjut
+  // sendiri (email/telepon/cabang, Auto-Simpan, popup Sukses
+  // auto-OK, auto-Selanjutnya Langkah 3). Modal tidak ditutup
+  // script, tidak ada Escape/Enter/klik di luar menu.
+  async function cariNamaFIF(dialog, log) {
+    const TARGET = 'PT FEDERAL INTERNATIONAL FINANCE';
+    const sigAwal = sinyalFifModal(dialog);
+    if (sigAwal.nama === TARGET || (sigAwal.fif && !sigAwal.nama)) return 'fif-sudah';
+    if (sigAwal.nama && sigAwal.nama !== TARGET) return 'bukan-fif';
+    if (popupBadanHukum()) return 'popup-badan-hukum';
+    if (!penerimaDialog()) return 'modal-tutup';
+
+    const namaInput = () => {
+      const i = regionInput('Nama', dialog);
+      return i && !i.disabled ? i : null;
+    };
+    const input = await waitFor(namaInput, 10000, 250);
+    if (!input) { log.push('✗ Nama penerima: dropdown tidak aktif'); return 'tidak-ketemu'; }
+
+    // Buka menu: klik kontrol react-select, tunggu menu terbuka;
+    // belum terbuka -> ArrowDown (bukan Escape/Enter).
+    const menuTerbuka = () => {
+      const inp = namaInput();
+      if (inp?.getAttribute('aria-expanded') === 'true') return true;
+      return [...document.querySelectorAll('[class*="-menu"], [role="listbox"]')]
+        .some(m => visible(m) && !panel.contains(m));
+    };
+    input.focus(); await sleep(200);
+    let control = input;
+    for (let i = 0; i < 6 && control; i++) {
+      if (String(control.className || '').includes('-control')) break;
+      control = control.parentElement;
+    }
+    (control || input).dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    let terbuka = await waitFor(() => menuTerbuka() || null, 3000, 200);
+    if (!terbuka && penerimaDialog()) {
+      const inp2 = namaInput();
+      if (inp2) {
+        inp2.focus();
+        inp2.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        terbuka = await waitFor(() => menuTerbuka() || null, 3000, 200);
+      }
+    }
+    if (popupBadanHukum()) return 'popup-badan-hukum';
+    if (!penerimaDialog()) return 'modal-tutup';
+
+    // Ketik kata kunci penuh cepat per karakter (async search +
+    // debounce server tetap sempat jalan), menu dibiarkan terbuka
+    // untuk diklik Imam. Teks pencarian TIDAK dibersihkan.
+    let inp = namaInput() || input;
+    inp.focus(); await sleep(150);
+    if (inp.value && norm(inp.value) !== TARGET) { setNative(inp, ''); await sleep(300); }
+    if (norm(inp.value) !== TARGET) {
+      for (const ch of TARGET) {
+        inp = namaInput() || inp;
+        setNative(inp, (inp.value || '') + ch);
+        await sleep(30 + Math.random() * 40);
+        if (!penerimaDialog() || popupBadanHukum()) break;
+      }
+    }
+    if (popupBadanHukum()) return 'popup-badan-hukum';
+    if (!penerimaDialog()) return 'modal-tutup';
+    // Menu sempat tertutup saat mengetik: buka lagi sekali, teks
+    // pencarian tetap, biar opsi langsung kelihatan untuk diklik.
+    if (!menuTerbuka()) {
+      const inp3 = namaInput();
+      if (inp3) {
+        inp3.focus();
+        inp3.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        await waitFor(() => menuTerbuka() || null, 3000, 200);
+      }
+    }
+    log.push(`ℹ Nama dicarikan "${TARGET}", menu opsi ${menuTerbuka() ? 'terbuka' : 'belum terbuka'}, menunggu klik Imam`);
+    return 'menunggu-klik';
+  }
   async function fillPenerimaModal(prevLog = []) {
     if (state.modalBusy) {
-      status('⏳ Script masih menunggu di Langkah 2: silakan klik/pilih PT FEDERAL INTERNATIONAL FINANCE di field Nama modal, script lanjut sendiri begitu terpilih.');
+      status('⏳ Script sedang mengisi modal penerima Langkah 2, tunggu sebentar jangan klik dulu.');
       return;
     }
     const dialog = penerimaDialog();
@@ -970,7 +1100,7 @@
     state.modalBusy = true;
     const log = [...prevLog];
     try {
-      status('Mengisi modal Tambah Penerima Fidusia (FIF) perlahan...');
+      status('Mengisi modal Tambah Penerima Fidusia (FIF)...');
       await tutupPopupBadanHukum(log);
       await setSelectPenerimaSlow('identity_penerima.jenis_pendaftaran', 'korporasi', 'Penerima Korporasi',
         'identity_penerima.id_jenis_korporasi', log);
@@ -980,58 +1110,34 @@
         'Jenis Industri Lembaga Keuangan Bukan Bank', null, log);
       let badanOk = await pilihBadanHukumPT(dialog, log);
       if (!badanOk || popupBadanHukum()) {
-        // Sekali ulangi perlahan setelah popup ditutup, jangan loop cepat.
+        // Popup muncul: tutup (OK), ulangi pilihan PT sekali.
         await tutupPopupBadanHukum(log);
         badanOk = await pilihBadanHukumPT(dialog, log, true);
         if (popupBadanHukum()) await tutupPopupBadanHukum(log);
       }
       if (!badanOk) {
         state.modalHandled = false;
-        status(`⛔ Jenis Badan Hukum PT belum terkonfirmasi tersimpan di form, script berhenti sebelum Nama/Simpan.\nPilih "Perseroan Persekutuan Modal (PT)" manual perlahan, lalu klik Isi record (Alt+S) untuk lanjut.\n${log.join('\n')}`, true);
+        status(`⛔ Jenis Badan Hukum PT belum terkonfirmasi tersimpan di form, script berhenti sebelum Nama/Simpan.\nPilih "Perseroan Persekutuan Modal (PT)" manual, lalu klik Isi record (Alt+S) untuk lanjut.\n${log.join('\n')}`, true);
         return;
       }
-      await jedaPanjang();
-      // Nama penerima: USER yang klik/pilih sendiri (keputusan Imam
-      // 22-12-2026). Script berhenti di sini dan menunggu, tidak
-      // mengetik/memilih opsi PT FEDERAL INTERNATIONAL FINANCE.
-      if (!sinyalFifModal(dialog).fif) {
-        status(`⏳ Langkah 2: silakan klik/pilih PT FEDERAL INTERNATIONAL FINANCE di field Nama, script menunggu...\nBegitu terpilih, script lanjut otomatis isi email, telepon, dan kantor cabang, lalu Simpan.\n${log.join('\n')}`);
-      }
-      // Tunggu klik user maks 15 menit, cek 400ms, multi-sinyal.
-      // "Bukan FIF" hanya bila Nama terisi nama lain DAN tidak ada sinyal
-      // auto-isi FIF selama 3 detik berturut (hindari salah baca sesaat).
-      let namaDipilih = null;
-      {
-        const t0 = Date.now();
-        let bukanSejak = 0, ingatkan = Date.now(), popupDiurus = false;
-        while (Date.now() - t0 < 900000) {
-          const d = penerimaDialog();
-          if (!d) { namaDipilih = 'modal-tutup'; break; }
-          if (popupBadanHukum() && !popupDiurus) {
-            popupDiurus = true;
-            await tutupPopupBadanHukum(log);
-            const ulangOk = await pilihBadanHukumPT(d, log, true);
-            if (popupBadanHukum()) await tutupPopupBadanHukum(log);
-            if (!ulangOk) { namaDipilih = 'badan-hukum-gagal'; break; }
-            status(`⏳ Jenis Badan Hukum PT sudah diulangi perlahan. Silakan klik/pilih PT FEDERAL INTERNATIONAL FINANCE di field Nama, script menunggu...\n${log.join('\n')}`);
-            continue;
-          }
-          const sig = sinyalFifModal(d);
-          if (sig.fif) { namaDipilih = 'fif'; break; }
-          if (sig.nama && !sig.nama.includes('FEDERAL')) {
-            if (!bukanSejak) bukanSejak = Date.now();
-            else if (Date.now() - bukanSejak > 3000) { namaDipilih = 'bukan-fif'; break; }
-          } else bukanSejak = 0;
-          if (Date.now() - ingatkan > 60000) {
-            ingatkan = Date.now();
-            status(`⏳ Masih menunggu pilihan Nama PT FEDERAL INTERNATIONAL FINANCE di modal Langkah 2 (${Math.round((Date.now() - t0) / 60000)} menit). Klik/pilih namanya, script lanjut sendiri.\n${log.join('\n')}`);
-          }
-          await sleep(400);
-        }
+      await jedaCepat();
+      // Beta29: Nama langsung dicarikan kata kunci penuh oleh script,
+      // lalu BERHENTI menunggu Imam klik opsi PT FEDERAL
+      // INTERNATIONAL FINANCE sendiri. NPWP keluar = watcher lanjut.
+      status(`Langkah 2: script mencarikan PT FEDERAL INTERNATIONAL FINANCE di field Nama...\n${log.join('\n')}`);
+      let namaDipilih = await cariNamaFIF(dialog, log);
+      if (namaDipilih === 'popup-badan-hukum') {
+        // Popup Jenis Badan Hukum muncul di tengah: tutup, ulangi PT
+        // sekali, lalu pilih nama lagi sekali.
+        await tutupPopupBadanHukum(log);
+        const ulangOk = await pilihBadanHukumPT(dialog, log, true);
+        if (popupBadanHukum()) await tutupPopupBadanHukum(log);
+        namaDipilih = ulangOk ? await cariNamaFIF(dialog, log) : 'badan-hukum-gagal';
+        if (namaDipilih === 'popup-badan-hukum') namaDipilih = 'badan-hukum-gagal';
       }
       if (namaDipilih === 'badan-hukum-gagal') {
         state.modalHandled = false;
-        status(`⛔ Popup Jenis Badan Hukum muncul lagi dan pilihan PT belum terkonfirmasi, script berhenti sebelum Simpan.\nPilih badan hukum PT manual perlahan, lalu klik Isi record (Alt+S).\n${log.join('\n')}`, true);
+        status(`⛔ Popup Jenis Badan Hukum muncul lagi dan pilihan PT belum terkonfirmasi, script berhenti sebelum Simpan.\nPilih badan hukum PT manual, lalu klik Isi record (Alt+S).\n${log.join('\n')}`, true);
         return;
       }
       if (namaDipilih === 'modal-tutup') {
@@ -1041,15 +1147,25 @@
       }
       if (namaDipilih === 'bukan-fif') {
         state.modalHandled = true;
-        status(`⛔ Nama penerima yang dipilih bukan PT FEDERAL INTERNATIONAL FINANCE, script berhenti, tidak Simpan.\nPeriksa pilihan Nama, lalu klik Simpan sendiri bila memang benar.\n${log.join('\n')}`, true);
+        status(`⛔ Nama penerima yang terpilih bukan PT FEDERAL INTERNATIONAL FINANCE, script berhenti, tidak Simpan.\nPeriksa pilihan Nama, kosongkan/ganti ke PT FEDERAL INTERNATIONAL FINANCE, lalu klik Isi record (Alt+S).\n${log.join('\n')}`, true);
         return;
       }
-      if (namaDipilih !== 'fif') {
-        state.modalHandled = false;
-        status(`⏳ Menunggu pilihan Nama PT FEDERAL INTERNATIONAL FINANCE kelamaan (15 menit), script berhenti menunggu. Klik Isi record untuk lanjut lagi.\n${log.join('\n')}`);
+      if (namaDipilih === 'menunggu-klik') {
+        // Berhenti menunggu klik Imam. modalHandled=true supaya
+        // watcher tidak mengetik ulang; begitu Imam klik opsi dan
+        // NPWP terisi otomatis (sinyal FIF + email/telepon/cabang
+        // masih kosong), watcher memanggil fillPenerimaModal lagi
+        // dan alur lanjut sendiri sampai Auto-Simpan + Langkah 3.
+        state.modalHandled = true;
+        status(`⏳ Silakan klik PT FEDERAL INTERNATIONAL FINANCE, script menunggu NPWP keluar.\nBegitu NPWP terisi otomatis script lanjut sendiri (email/telepon/cabang, Auto-Simpan, Langkah 3). Modal tidak ditutup script.\n${log.join('\n')}`);
         return;
       }
-      log.push('✓ Nama PT FEDERAL INTERNATIONAL FINANCE dipilih user');
+      if (namaDipilih === 'tidak-ketemu') {
+        state.modalHandled = true;
+        status(`⛔ Dropdown Nama penerima tidak aktif, script berhenti sebelum Simpan.\nModal sengaja dibiarkan TERBUKA. Klik field Nama, ketik PT FEDERAL INTERNATIONAL FINANCE, klik opsinya, script lanjut sendiri begitu NPWP keluar (atau klik Isi record).\n${log.join('\n')}`, true);
+        return;
+      }
+      log.push('✓ Nama PT FEDERAL INTERNATIONAL FINANCE sudah terpilih, NPWP keluar');
       status('Nama FIF terpilih, script lanjut mengisi modal penerima...');
       // NPWP + No.SK + alamat auto dari sistem setelah nama dipilih.
       const autoOk = await waitFor(() =>
