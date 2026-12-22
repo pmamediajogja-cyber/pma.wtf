@@ -1,0 +1,1970 @@
+// ==UserScript==
+// @name         AHU Fidusia Autofill v3.8.5-beta17 (layanan.ahu.go.id, Step 1-4 + modal objek & nilai penjaminan)
+// @namespace    local.ahu-fidusia-autofill
+// @version      3.8.5-beta17
+// @description  BETA: isi Langkah 1 Pemberi dari Excel Template; bila bersih + Dukcapil VALID auto-Selanjutnya ke Langkah 2, isi modal penerima FIF, BERHENTI sebelum Simpan. Setelah user Simpan, auto ke Langkah 3: isi nomor/tanggal akta + jangka waktu, klik Tambah Data, isi modal Perjanjian Pokok, BERHENTI sebelum Simpan. Setelah user Simpan perjanjian, auto ke Langkah 4: isi modal Jenis Objek Jaminan (berserial nomor, kendaraan roda dua), BERHENTI sebelum Simpan. Setelah user Simpan objek, klik +Tambah Nilai Penjaminan, isi modalnya (KURS IDR, Nilai Nominal dari jaminan_fidusia[]), BERHENTI sebelum Simpan. Setelah user Simpan nilai, baca Total Nilai Penjaminan + Harga Voucher dan verifikasi PNBP (di bawah Rp25jt Rp50rb, Rp25jt ke atas Rp75rb). Checkbox S&K tidak dicentang script; setelah user mencentang sendiri dan Auto ON, auto-Selanjutnya ke Langkah 5 lalu berhenti minta HTML Konfirmasi Data. Auto-Simpan modal (toggle panel, default ON) hanya mengklik Simpan modal bila lengkap+valid; tidak pernah centang S&K/Konfirmasi final/submit/bayar.
+// @match        https://layanan.ahu.go.id/fidusia*
+// @match        https://*.ahu.go.id/fidusia*
+// @grant        none
+// @require      https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js
+// @run-at       document-idle
+// ==/UserScript==
+
+/*
+ * AHU BARU (layanan.ahu.go.id/fidusia) — React SPA, form 6 langkah:
+ * 1 Identitas Pemberi, 2 Identitas Penerima, 3 Informasi Jaminan,
+ * 4 Objek Jaminan, 5 Konfirmasi Data, 6 Pembayaran.
+ * Beta ini mengisi Langkah 1 (Perseorangan). Bila SEMUA field wajib
+ * terisi, tidak ada error merah/.invalid-feedback terlihat, tidak ada
+ * log ⚠/✗, dan verifikasi Dukcapil sukses (teks "VALID SESUAI
+ * DUKCAPIL"), script auto-klik "Selanjutnya" (checkbox panel "Auto
+ * Selanjutnya", default ON) setelah jeda manusiawi 1-2,5 detik.
+ * Ada ⚠/✗/error/verifikasi tidak jelas = BERHENTI, user periksa manual.
+ * Di Langkah 2: tabel kosong -> klik "+ Tambah", isi modal penerima
+ * korporasi FIF (Korporasi Indonesia, Lembaga Keuangan Bukan Bank,
+ * badan hukum PT, nama FIF; NPWP/No.SK/alamat auto dari sistem),
+ * email/HP penerima dari panel, Nama Kantor Cabang Yogyakarta, lalu
+ * BERHENTI sebelum tombol Simpan (user periksa + klik sendiri).
+ * Setelah user Simpan dan tabel berisi FIF, auto-klik Selanjutnya ke
+ * Langkah 3 (checkbox Auto).
+ * Tabel berisi penerima bukan FIF -> tidak klik Tambah, berhenti.
+ * Langkah 3 (beta6, HTML live 21-12-2026): isi nomor akta + tanggal
+ * akta (flatpickr) dari record, verifikasi Nama Notaris/Kedudukan +
+ * Provinsi/Kab-Kota auto (TIDAK diubah, nama notaris dilaporkan di
+ * panel), switch notaris pengganti dibiarkan TIDAK, isi jangka waktu
+ * mulai/selesai (flatpickr), tabel perjanjian pokok kosong -> klik
+ * "Tambah Data", isi modal Tambah Informasi Perjanjian Pokok
+ * (Perjanjian Pembiayaan Konsumen, nomor+tanggal perjanjian, KURS
+ * Rupiah, nilai nominal dari pokok_dasar; Nominal Rupiah + Sebutan
+ * Nominal auto dari sistem), lalu BERHENTI sebelum Simpan modal.
+ * Setelah user Simpan dan tabel perjanjian berisi, auto-Selanjutnya
+ * ke Langkah 4. Tanggal akta masa depan = berhenti sebelum mengisi
+ * apa pun di Langkah 3.
+ * Langkah 4 (beta7, HTML live 21-12-2026): seksi Jenis Objek Jaminan
+ * + Nilai Penjaminan, masing-masing tombol + Tambah, checkbox
+ * "Saya setuju dengan syarat & ketentuan" TIDAK dicentang script.
+ * Objek belum ada -> klik + Tambah Jenis Objek, isi modal Tambah
+ * Jenis Objek Jaminan: kategori OBJEK BERSERIAL NOMOR, sub kategori
+ * Kendaraan Roda Dua (roda empat hanya bila Template menyebutnya),
+ * Merk/Tipe/No.Rangka/No.Mesin apa adanya (rangka/mesin TIDAK
+ * diedit), Bukti Objek uraian "1 Unit ...", Mata Uang IDR,
+ * Nilai KURS dibiarkan sistem (disabled), Jumlah Nilai = harga
+ * barang/produk (~b, BUKAN nilai penjaminan, BUKAN pokok), Sebutan
+ * Nominal auto. Lengkap + Simpan aktif -> BERHENTI sebelum Simpan.
+ * Setelah user Simpan objek dan Nilai Penjaminan masih kosong ->
+ * klik + Tambah Nilai Penjaminan, isi modalnya (beta8, HTML live
+ * 21-12-2026): KURS IDR, Nilai KURS dibiarkan sistem (disabled),
+ * Nilai Nominal = nilai penjaminan Template (jaminan_fidusia[],
+ * fallback nilai_penjaminan; BUKAN pokok_dasar, BUKAN harga barang
+ * ~b, dan BUKAN header penjaminan yang di script lama diisi pokok),
+ * Nominal Rupiah + Sebutan Nominal auto diverifikasi sama dengan
+ * nominal. Lengkap + Simpan aktif -> BERHENTI sebelum Simpan.
+ * Setelah user Simpan nilai: baca Total Nilai Penjaminan + Harga
+ * Voucher di halaman, verifikasi PNBP (<Rp25jt = Rp50rb, >=Rp25jt =
+ * Rp75rb; tepat Rp25jt kategori tarif halaman yang jadi patokan,
+ * dilaporkan apa adanya bila beda). Checkbox S&K TIDAK dicentang
+ * script; setelah user mencentang sendiri + Auto ON + voucher
+ * cocok, auto-klik Selanjutnya Langkah 4 -> 5, lalu BERHENTI di
+ * Langkah 5 Konfirmasi Data minta HTML/screenshot. Auto OFF =
+ * lapor saja. Voucher tidak cocok = berhenti, tidak auto-lanjut.
+ * Tidak pernah Simpan/submit/bayar.
+ *
+ * Data: file Excel Template yang sama seperti script lama v2.3.1
+ * (sheet DATA_FIDUSIA, baris header ID teknis). Mapping:
+ *   nm_pemberi            -> identity_pemberi.nama
+ *   NIK (digit 7-8)       -> identity_pemberi.jenis_kelamin (Laki-Laki/Perempuan)
+ *   email_pemberi         -> identity_pemberi.email        (wajib di form baru!)
+ *   no_hp_pemberi         -> identity_pemberi.no_tlpon     (kosong -> fallback panel)
+ *   nik_npwp_pemberi      -> identity_pemberi.npwp DAN .nik (NPWP = NIK)
+ *   nm_debitur            -> identity_pemberi.nama_debitur (kosong bila sama dgn pemberi)
+ *   jenis_penggunaan      -> identity_pemberi.jenis_penggunaan (Produktif/Konsumtif)
+ *   provinsi_pemberi      -> react-select Provinsi
+ *   sel_kab_kota|kab_kota_pemberi -> react-select Kabupaten/Kota
+ *   kecamatan_pemberi     -> react-select Kecamatan
+ *   kelurahan_pemberi     -> react-select Kelurahan/Desa
+ *   rt_pemberi/rw_pemberi -> identity_pemberi.rt/.rw (RW kosong -> 000)
+ *   kode_pos_pemberi|kodepos_pemberi|kode_pos -> identity_pemberi.kode_pos
+ *   almt_pemberi          -> identity_pemberi.alamat
+ *   no_akta               -> information_jaminan.nomor_akta_notaris
+ *   tgl_akta              -> information_jaminan.tgl_akta (flatpickr)
+ *   tgl_jangka_waktu      -> information_jaminan.tgl_mulai_perjanjian
+ *   tgl_jangka_waktu_akhir-> information_jaminan.tgl_akhir_perjanjian
+ *   no_perjanjian         -> dialog_no_perjanjian (nomor kontrak)
+ *   tgl_perjanjian        -> dialog_tgl_perjanjian (flatpickr)
+ *   pokok_dasar           -> dialog_nominal (pokok pembiayaan; script
+ *                            lama mengisi field penjaminan dari sini;
+ *                            fallback jaminan_fidusia[]/penjaminan)
+ *   (tetap)               -> dialog_nama_perjanjian =
+ *                            "Perjanjian Pembiayaan Konsumen", KURS IDR
+ *   category[0][input][13]-> object_jaminan.value_jenis_kategori.0 (Merk)
+ *   category[0][input][14]-> .1 (Tipe)
+ *   category[0][input][22]-> .2 (No. Rangka, apa adanya)
+ *   category[0][input][23]-> .3 (No. Mesin, apa adanya)
+ *   category[0][input][~a]|bukti_kepemilikan
+ *                         -> .4 (Bukti Objek, "1 Unit ...")
+ *   category[0][input][~b]-> object_jaminan.nilai_nominal
+ *                            (harga barang/produk)
+ *   jaminan_fidusia[]     -> object_jaminan.nilai_penjamin_nominal
+ *                            (nilai penjaminan; fallback
+ *                            nilai_penjaminan)
+ * Tetap: jenis_pendaftaran=perseorangan, kewarganegaraan=WNI.
+ * Sub penggunaan (Usaha Mikro/Kecil/...) TIDAK ditebak, manual.
+ *
+ * Perbaikan beta2/beta3 (tes live 21-12-2026):
+ * - Email WAJIB: bila email_pemberi DAN fallback panel kosong/tidak valid,
+ *   script BERHENTI SEBELUM mengisi apa pun dan minta fallback diisi.
+ * - Alamat Template <15 karakter ditolak form ("terlalu pendek"), jadi
+ *   dilengkapi otomatis cukup dengan nama desa/kelurahan saja:
+ *   "ALAMAT, KELURAHAN" (keputusan user 21-12-2026, beta3). Bila hasil
+ *   gabungan masih <10 karakter, kecamatan ditambah sebagai cadangan.
+ * - Ikon kaca pembesar di sebelah NIK diklik untuk verifikasi Dukcapil;
+ *   hasil ditunggu, bila gagal script berhenti sebelum wilayah.
+ *   Tes live 21-12-2026: sukses = "DATA NIK, NAMA, DAN JENIS KELAMIN
+ *   VALID SESUAI DUKCAPIL"; alamat dilengkapi nama desa diterima form.
+ * Beta4: auto-Selanjutnya bersyarat + klik "+ Tambah" di Langkah 2.
+ * Beta5 (HTML modal live 21-12-2026): isi modal Tambah Penerima
+ * Fidusia FIF sampai sebelum Simpan; email/HP penerima wajib dari
+ * panel (tidak di-hardcode), kosong = berhenti + sorot kolom panel.
+ *
+ * Ada Dynatrace monitoring di halaman: script memberi jeda acak
+ * manusiawi 300-1200ms antar field dan TIDAK mengakali/mematikannya.
+ */
+(() => {
+  'use strict';
+  if (document.getElementById('ahuV3Panel')) return;
+
+  const state = { rows: [], headers: [], index: 0, fileName: '', batches: [], batchKey: '', busy: false, step2Handled: false, step2Busy: false, modalBusy: false, modalHandled: false, step2NextClicked: false, step2ReadyNotified: false, step2TambahClicked: false, step2NonFifNotified: false, step3Busy: false, step3Handled: false, step3NextClicked: false, step3ReadyNotified: false, perjanjianBusy: false, perjanjianHandled: false, step4Busy: false, step4Handled: false, objekBusy: false, objekHandled: false, nilaiClicked: false, nilaiBusy: false, nilaiHandled: false, step4ReadyBusy: false, step4ReadyKey: '', step4NextClicked: false };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const jeda = () => sleep(300 + Math.random() * 900); // 300-1200ms acak
+  const norm = v => String(v ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+
+  // ---------- Panel ----------
+  const panel = document.createElement('section');
+  panel.id = 'ahuV3Panel';
+  panel.innerHTML = `
+    <div class="ahu-head">
+      <div style="display:flex;align-items:center;gap:7px;min-width:0">
+        <div style="width:23px;height:23px;flex:none;border-radius:7px;background:#064e3b;color:#6ee7b7;display:grid;place-items:center;font-size:12px">✓</div>
+        <div style="min-width:0"><div class="ahu-title" style="font-size:12px;font-weight:700">AHU Fidusia Autofill</div><div class="ahu-muted" style="font-size:9px;margin-top:1px">v3.7.1-beta11 · layanan.ahu.go.id Step 1–4</div></div>
+      </div>
+      <button type="button" id="ahuMin" title="Minimalkan">−</button>
+    </div>
+    <div id="ahuBody">
+      <button type="button" id="ahuCopyFederal" title="Klik untuk menyalin teks"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">FEDERAL INTER</span><span style="font-size:11px;font-weight:500;flex:none">Klik untuk salin</span></button>
+      <div id="ahuSummary" class="ahu-note" aria-live="polite">Excel: belum dipilih</div>
+      <label class="ahu-label">Batch (kolom REQ)
+        <select id="ahuBatch"><option value="" selected>Semua record</option></select></label>
+      <div style="display:flex;gap:6px">
+        <input id="ahuJump" type="text" placeholder="Loncat di batch ini: No. Akta (80) / #record (#5)">
+        <button type="button" id="ahuJumpBtn" title="Loncat (Alt+F)" style="flex:none;padding:7px 12px">Loncat</button>
+      </div>
+      <label class="ahu-label">Pilih file Excel Template (.xlsx)
+        <input id="ahuFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+      <div id="ahuFileInfo">Belum ada file.</div>
+      <label class="ahu-label">Email fallback pemberi (bila email_pemberi kosong)
+        <input id="ahuEmailFb" type="text" placeholder="email aktif"></label>
+      <input id="ahuHpFb" type="hidden" value="0217698899">
+      <input id="ahuEmailPenerima" type="hidden" value="fidusia@fifgroup.astra.co.id">
+      <input id="ahuHpPenerima" type="hidden" value="0217698899">
+      <label class="ahu-check"><input type="checkbox" id="ahuAutoNext" checked>
+        Auto Selanjutnya (hanya bila semua wajib terisi, tanpa error, Dukcapil VALID)</label>
+      <label class="ahu-check"><input type="checkbox" id="ahuAutoSimpan" checked>
+        Auto-Simpan modal (hanya bila modal lengkap + valid; matikan untuk klik Simpan sendiri)</label>
+      <div class="ahu-main-actions">
+        <button type="button" id="ahuFill" title="Isi record (Alt+S)" disabled>Isi record (Alt+S)</button>
+      </div>
+      <div class="ahu-nav-actions">
+        <button type="button" id="ahuPrev" title="Record sebelumnya (Alt+A)" disabled>← Prev (Alt+A)</button>
+        <button type="button" id="ahuNext" title="Record berikutnya (Alt+D)" disabled>Next → (Alt+D)</button>
+      </div>
+      <div id="ahuProgress">Record 0 / 0</div>
+      <div id="ahuStatus" role="status">Menunggu file Excel. Langkah 1-4 + modal penerima/perjanjian/objek/nilai, Auto-Simpan modal bila lengkap+valid.</div>
+    </div>
+    <div id="ahuResize" title="Tarik untuk memperbesar / memperkecil panel">↘</div>`;
+  document.body.appendChild(panel);
+  const css = document.createElement('style');
+  css.textContent = `
+    #ahuV3Panel{color-scheme:dark;position:fixed;z-index:2147483647;left:16px;right:auto;bottom:16px;width:min(280px,calc(100vw - 32px));max-width:calc(100vw - 20px);background:#111827;color:#f9fafb;border:1px solid #374151;border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.38);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px}
+    #ahuV3Panel *{box-sizing:border-box;min-width:0}
+    #ahuV3Panel .ahu-head{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#0b1220,#1f2937);color:#f9fafb;padding:8px 10px;border-bottom:1px solid #273449;border-radius:18px 18px 0 0;cursor:grab;touch-action:none;user-select:none}
+    #ahuV3Panel button{cursor:pointer;border:1px solid #374151;background:#1f2937;border-radius:10px;padding:5px 7px;color:#e5e7eb;font-size:12px;transition:filter .18s,transform .18s}
+    #ahuV3Panel button:hover:not(:disabled){filter:brightness(1.15)}
+    #ahuV3Panel button:active:not(:disabled){transform:scale(.985)}
+    #ahuV3Panel .ahu-head button{background:#273449;color:#d1d5db;border:1px solid #3b475b;padding:3px 8px}
+    #ahuV3Panel #ahuBody{padding:8px 8px 14px;display:grid;gap:7px}
+    #ahuV3Panel .ahu-muted{color:#9ca3af}
+    #ahuV3Panel #ahuCopyFederal{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font-size:15px;font-weight:800;letter-spacing:.4px;padding:8px 10px;background:#172235;color:#d1d5db;border:1px solid #2d3b50;border-radius:10px}
+    #ahuV3Panel .ahu-note{background:#0b1220;border:1px solid #273449;padding:7px 8px;border-radius:10px;overflow-wrap:anywhere;color:#f9fafb;font-size:12px}
+    #ahuV3Panel #ahuSummary div{margin:2px 0;overflow-wrap:anywhere}
+    #ahuV3Panel .ahu-label{display:block;font-weight:600;color:#d1d5db;font-size:12px}
+    #ahuV3Panel .ahu-label input,#ahuV3Panel .ahu-label select,#ahuV3Panel #ahuJump{display:block;width:100%;margin-top:4px;padding:7px 9px;border:1px solid #374151;border-radius:9px;background:#0b1220;color:#f9fafb;font-size:12px}
+    #ahuV3Panel #ahuJump{margin-top:0;flex:1}
+    #ahuV3Panel input::placeholder{color:#6b7280}
+    #ahuV3Panel input:focus,#ahuV3Panel select:focus{outline:2px solid #10b981;outline-offset:1px}
+    #ahuV3Panel .ahu-check{display:flex;gap:7px;align-items:flex-start;font-weight:600;color:#d1d5db;font-size:12px;cursor:pointer}
+    #ahuV3Panel .ahu-check input{accent-color:#10b981;width:15px;height:15px;flex:none;margin-top:1px}
+    #ahuV3Panel .ahu-main-actions #ahuFill{width:100%;padding:12px 10px;font-size:15px;font-weight:800;color:#fff;background:#059669;border:1px solid #10b981;border-radius:10px;box-shadow:0 5px 14px rgba(5,150,105,.2)}
+    #ahuV3Panel .ahu-nav-actions{display:flex;gap:8px}
+    #ahuV3Panel .ahu-nav-actions button{flex:1;padding:9px 6px;font-size:13px;font-weight:700}
+    #ahuV3Panel button:disabled{opacity:.45;cursor:not-allowed}
+    #ahuV3Panel #ahuStatus{padding:7px 8px;background:#0b1220;border:1px solid #273449;border-radius:10px;overflow-wrap:anywhere;color:#d1d5db;white-space:pre-line;font-size:12px}
+    #ahuV3Panel #ahuProgress,#ahuV3Panel #ahuFileInfo{color:#9ca3af;font-size:11px;overflow-wrap:anywhere}
+    #ahuV3Panel summary{cursor:pointer;font-weight:600;color:#d1d5db;font-size:12px}
+    #ahuV3Panel details p{color:#d1d5db;overflow-wrap:anywhere;font-size:12px}
+    #ahuV3Panel #ahuResize{position:absolute;right:3px;bottom:3px;width:14px;height:14px;cursor:nwse-resize;z-index:3;font-size:11px;line-height:14px;color:#6b7280;text-align:center;user-select:none;touch-action:none}
+    #ahuV3Panel code{background:#0b1220;color:#a7f3d0;padding:1px 3px;border-radius:4px;border:1px solid #273449}`;
+  document.head.appendChild(css);
+  const $ = s => panel.querySelector(s);
+  const status = (msg, bad = false) => {
+    $('#ahuStatus').textContent = msg;
+    $('#ahuStatus').style.background = bad ? '#450a0a' : '#0b1220';
+    $('#ahuStatus').style.color = bad ? '#fca5a5' : '#d1d5db';
+  };
+  // Fallback tersimpan lokal di browser user sendiri.
+  for (const [id, key] of [['#ahuEmailFb', 'ahuV3EmailFb'], ['#ahuHpFb', 'ahuV3HpFb'], ['#ahuEmailPenerima', 'ahuV3EmailPenerima'], ['#ahuHpPenerima', 'ahuV3HpPenerima']]) {
+    $(id).value = localStorage.getItem(key) || $(id).value || ''; // penerima FIF tertanam sbg default
+    $(id).addEventListener('input', () => localStorage.setItem(key, $(id).value.trim()));
+  }
+  // Data penerima FIF tertanam (info FIF 22 Des 2026), selalu dipakai.
+  $('#ahuEmailPenerima').value = 'fidusia@fifgroup.astra.co.id';
+  $('#ahuHpPenerima').value = '0217698899';
+  $('#ahuAutoNext').checked = localStorage.getItem('ahuV3AutoNext') !== '0';
+  $('#ahuAutoNext').addEventListener('change', () =>
+    localStorage.setItem('ahuV3AutoNext', $('#ahuAutoNext').checked ? '1' : '0'));
+  $('#ahuAutoSimpan').checked = localStorage.getItem('ahuV3AutoSimpan') !== '0';
+  $('#ahuAutoSimpan').addEventListener('change', () =>
+    localStorage.setItem('ahuV3AutoSimpan', $('#ahuAutoSimpan').checked ? '1' : '0'));
+  $('#ahuMin').addEventListener('click', () => {
+    const b = $('#ahuBody');
+    const hidden = b.style.display === 'none';
+    b.style.display = hidden ? '' : 'none';
+    $('#ahuMin').textContent = hidden ? '−' : '+';
+  });
+  // beta10 adopsi panel lama: salin FEDERAL INTER, drag header, skala grip.
+  $('#ahuCopyFederal').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('FEDERAL INTER'); status('Teks FEDERAL INTER berhasil disalin.'); }
+    catch (_) {
+      const h = document.createElement('textarea');
+      h.value = 'FEDERAL INTER'; h.style.position = 'fixed'; h.style.opacity = '0';
+      document.body.appendChild(h); h.select();
+      const ok = document.execCommand('copy'); h.remove();
+      status(ok ? 'Teks FEDERAL INTER berhasil disalin.' : 'Salin teks FEDERAL INTER secara manual.', !ok);
+    }
+  });
+  const PANEL_KEY = 'pma_ahu_v3_panel_rect';
+  let panelScale = 1;
+  const panelBaseW = Math.max(200, panel.getBoundingClientRect().width || 280);
+  const clampScale = v => Math.max(0.6, Math.min(v, Math.min(1.8, Math.max(0.6, (window.innerWidth - 20) / panelBaseW))));
+  const saveRect = () => { try { const r = panel.getBoundingClientRect(); localStorage.setItem(PANEL_KEY, JSON.stringify({ scale: panelScale, l: Math.round(r.left), t: Math.round(r.top) })); } catch (_) {} };
+  try {
+    const r = JSON.parse(localStorage.getItem(PANEL_KEY) || 'null');
+    if (r) {
+      if (Number.isFinite(r.scale)) { panelScale = clampScale(r.scale); panel.style.zoom = String(panelScale); }
+      if (Number.isFinite(r.l) && Number.isFinite(r.t)) {
+        panel.style.left = Math.max(0, Math.min(r.l, window.innerWidth - 100)) + 'px';
+        panel.style.top = Math.max(0, Math.min(r.t, window.innerHeight - 60)) + 'px';
+        panel.style.bottom = 'auto';
+      }
+    }
+  } catch (_) {}
+  const headEl = panel.querySelector('.ahu-head');
+  headEl.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    e.preventDefault();
+    const rect = panel.getBoundingClientRect();
+    panel.style.left = rect.left + 'px'; panel.style.top = rect.top + 'px';
+    panel.style.bottom = 'auto'; panel.style.right = 'auto';
+    const sx = e.clientX, sy = e.clientY, sl = rect.left, st = rect.top;
+    headEl.style.cursor = 'grabbing';
+    const mv = ev => {
+      panel.style.left = Math.max(0, Math.min(sl + ev.clientX - sx, window.innerWidth - 120)) + 'px';
+      panel.style.top = Math.max(0, Math.min(st + ev.clientY - sy, window.innerHeight - 40)) + 'px';
+    };
+    const up = () => { headEl.removeEventListener('pointermove', mv); headEl.removeEventListener('pointerup', up); headEl.removeEventListener('pointercancel', up); headEl.style.cursor = ''; saveRect(); };
+    try { headEl.setPointerCapture(e.pointerId); } catch (_) {}
+    headEl.addEventListener('pointermove', mv); headEl.addEventListener('pointerup', up); headEl.addEventListener('pointercancel', up);
+  });
+  const gripEl = panel.querySelector('#ahuResize');
+  gripEl.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const sx = e.clientX, sw = panel.getBoundingClientRect().width;
+    const mv = ev => { panelScale = clampScale((sw + ev.clientX - sx) / panelBaseW); panel.style.zoom = String(panelScale); };
+    const up = () => { gripEl.removeEventListener('pointermove', mv); gripEl.removeEventListener('pointerup', up); gripEl.removeEventListener('pointercancel', up); saveRect(); };
+    try { gripEl.setPointerCapture(e.pointerId); } catch (_) {}
+    gripEl.addEventListener('pointermove', mv); gripEl.addEventListener('pointerup', up); gripEl.addEventListener('pointercancel', up);
+  });
+  // beta10 adopsi lama: batch REQ terkunci + kotak Loncat.
+  function batchIndices() {
+    if (!state.batchKey) return state.rows.map((_, i) => i);
+    const b = state.batches.find(x => x.key === state.batchKey);
+    if (!b) { state.batchKey = ''; const sel = $('#ahuBatch'); if (sel) sel.value = ''; return []; }
+    return b.indices.slice();
+  }
+  function buildBatches() {
+    const map = new Map();
+    state.rows.forEach((r, i) => {
+      const req = String(r.request || '').trim();
+      if (!map.has(req)) map.set(req, { key: req, label: req || '(Tanpa batch)', indices: [] });
+      map.get(req).indices.push(i);
+    });
+    // Urutan di dalam batch: no_akta menaik (terendah dulu, Next naik).
+    // Tanpa no_akta numerik di akhir, urutan asal dipertahankan (stable).
+    const aktaNum = i => { const n = parseFloat(String(state.rows[i]?.no_akta ?? '').trim()); return isNaN(n) ? null : n; };
+    for (const b of map.values()) {
+      b.indices = b.indices
+        .map((idx, pos) => ({ idx, pos, akta: aktaNum(idx) }))
+        .sort((x, y) => (x.akta === null) - (y.akta === null) || (x.akta ?? 0) - (y.akta ?? 0) || x.pos - y.pos)
+        .map(x => x.idx);
+    }
+    const parseReq = k => { const m = String(k || '').match(/^(\d{1,2})\/(\d{1,2})$/); return m ? { num: +m[1], month: +m[2] } : null; };
+    const keys = [...map.keys()].sort((a, b) => {
+      if (!a) return 1; if (!b) return -1;
+      const pa = parseReq(a), pb = parseReq(b);
+      if (pa && pb) return pb.month - pa.month || pb.num - pa.num;
+      return b.localeCompare(a);
+    });
+    state.batches = keys.map(k => map.get(k));
+    state.batchKey = '';
+  }
+  function populateBatchSelect() {
+    const sel = $('#ahuBatch'); if (!sel) return;
+    sel.replaceChildren();
+    const all = document.createElement('option');
+    all.value = ''; all.textContent = `Semua record (${state.rows.length})`;
+    sel.appendChild(all);
+    for (const b of state.batches) {
+      const o = document.createElement('option');
+      o.value = b.key;
+      const aktas = b.indices.map(i => parseInt(String(state.rows[i]?.no_akta || '').trim(), 10)).filter(n => !isNaN(n));
+      o.textContent = `${b.label} (${b.indices.length} record${aktas.length ? ` · Akta ${Math.min(...aktas)}–${Math.max(...aktas)}` : ''})`;
+      sel.appendChild(o);
+    }
+    sel.value = state.batchKey || '';
+  }
+  function resetStep2Flags() {
+    state.step2Handled = false; state.step2NextClicked = false;
+    state.step2ReadyNotified = false; state.step2TambahClicked = false;
+    state.step2NonFifNotified = false;
+  }
+  function goToRecord(delta) {
+    const idxs = batchIndices();
+    const pos = idxs.indexOf(state.index);
+    const next = (pos < 0 ? 0 : pos) + delta;
+    if (next < 0 || next >= idxs.length) return;
+    state.index = idxs[next]; resetStep2Flags(); update();
+    status(`Record dipilih (No. Akta ${state.rows[state.index]?.no_akta || '—'}). Klik "Isi record" untuk memuat record ini.`);
+  }
+  function jumpToRecord() {
+    const q = String($('#ahuJump').value || '').trim();
+    if (!q) { status('Ketik No. Akta (cth 80) atau #No. record (cth #5) di kotak Loncat.', true); return; }
+    const idxs = batchIndices();
+    const batchLabel = state.batchKey ? (state.batches.find(b => b.key === state.batchKey)?.label || state.batchKey) : 'Semua';
+    let target = -1;
+    if (q.startsWith('#')) {
+      const n = parseInt(q.slice(1), 10);
+      if (!isNaN(n) && n >= 1 && n <= idxs.length) target = idxs[n - 1];
+    } else {
+      const found = idxs.find(i => String(state.rows[i]?.no_akta || '').trim() === q);
+      target = found === undefined ? -1 : found;
+    }
+    if (target < 0) {
+      let where = '';
+      if (!q.startsWith('#')) {
+        const b = state.batches.find(x => x.indices.some(i => String(state.rows[i]?.no_akta || '').trim() === q));
+        where = b ? ` No. Akta ${q} ada di batch ${b.label} — pilih batch itu atau 'Semua record' dulu.` : ` No. Akta ${q} tidak ada di Excel ini.`;
+      }
+      status(`Tidak ketemu${state.batchKey ? ` di batch ${batchLabel}` : ''}: ${q.startsWith('#') ? `record ${q}` : `No. Akta ${q}`}.${where}`, true);
+      return;
+    }
+    state.index = target; resetStep2Flags(); update();
+    status(`Loncat ke record ${idxs.indexOf(target) + 1} / ${idxs.length} di batch ${batchLabel} (No. Akta ${state.rows[target]?.no_akta || '—'}). Klik "Isi record" untuk memuat record ini.`);
+  }
+
+  function update() {
+    const idxs = batchIndices();
+    const pos = idxs.indexOf(state.index);
+    const batchLabel = state.batchKey ? (state.batches.find(b => b.key === state.batchKey)?.label || state.batchKey) : '';
+    $('#ahuProgress').textContent = state.rows.length
+      ? `Record ${pos >= 0 ? pos + 1 : 1} / ${idxs.length}${batchLabel ? ` · Batch ${batchLabel}` : ''} · Total ${state.rows.length}`
+      : 'Record 0 / 0';
+    $('#ahuPrev').disabled = state.busy || pos <= 0;
+    $('#ahuNext').disabled = state.busy || pos < 0 || pos >= idxs.length - 1;
+    $('#ahuFill').disabled = state.busy || !state.rows.length;
+    const row = state.rows[state.index] || {};
+    const sum = $('#ahuSummary');
+    sum.replaceChildren();
+    const line = (label, value) => {
+      const d = document.createElement('div');
+      const st = document.createElement('strong');
+      st.textContent = label + ': ';
+      d.append(st, document.createTextNode(String(value || '—')));
+      sum.appendChild(d);
+    };
+    if (!state.rows.length) line('Excel', state.fileName || 'belum dipilih');
+    if (state.rows.length) {
+      line('Batch', row.request);
+      line('No. Akta', row.no_akta);
+      line('Tgl. Akta', row.tgl_akta);
+      line('Nama', row.nm_pemberi);
+      line('No. Kontrak', row.no_perjanjian);
+    }
+  }
+
+  // ---------- React helpers ----------
+  // React controlled input: pakai native setter + event input/change,
+  // kalau hanya el.value = x, state React tidak berubah.
+  function setNative(el, value) {
+    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype
+      : el.tagName === 'SELECT' ? HTMLSelectElement.prototype
+      : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+    if (setter) setter.call(el, value); else el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  const byId = id => document.getElementById(id);
+  async function waitFor(fn, timeout = 8000, step = 200) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeout) {
+      const v = fn();
+      if (v) return v;
+      await sleep(step);
+    }
+    return null;
+  }
+  async function setSelect(id, value, label, log) {
+    const el = await waitFor(() => byId(id));
+    if (!el) { log.push(`✗ ${label}: field tidak ditemukan`); return false; }
+    if (![...el.options].some(o => o.value === value)) {
+      log.push(`✗ ${label}: opsi "${value}" tidak ada`); return false;
+    }
+    el.focus(); setNative(el, value); el.blur();
+    log.push(`✓ ${label}: ${value}`);
+    await jeda();
+    return true;
+  }
+  async function setText(id, value, label, log, { required = true } = {}) {
+    const el = await waitFor(() => byId(id));
+    if (!el) { log.push(`✗ ${label}: field tidak ditemukan`); return false; }
+    if (!String(value ?? '').trim()) {
+      if (required) log.push(`⚠ ${label}: kosong di Excel, isi manual`);
+      return false;
+    }
+    el.focus(); setNative(el, String(value).trim()); el.blur();
+    log.push(`✓ ${label}`);
+    await jeda();
+    return true;
+  }
+
+  // React-select wilayah berjenjang: cari input lewat label-nya,
+  // ketik nama, tunggu menu opsi, klik yang cocok.
+  function regionInput(labelText, scope = document) {
+    const labels = [...scope.querySelectorAll('label')];
+    const lab = labels.find(l => norm(l.textContent).startsWith(norm(labelText)));
+    if (!lab) return null;
+    const box = lab.parentElement;
+    return box ? box.querySelector('input[role="combobox"], input') : null;
+  }
+  async function setRegion(labelText, wanted, log) {
+    if (!String(wanted ?? '').trim()) { log.push(`⚠ ${labelText}: kosong di Excel, pilih manual`); return false; }
+    const input = await waitFor(() => {
+      const i = regionInput(labelText);
+      return i && !i.disabled ? i : null;
+    }, 10000);
+    if (!input) { log.push(`✗ ${labelText}: dropdown tidak aktif/tidak ditemukan`); return false; }
+    // Coba beberapa bentuk nama: apa adanya, tanpa awalan KABUPATEN/KOTA.
+    const core = norm(wanted).replace(/^(KABUPATEN|KAB\.?|KOTA)\s+/, '');
+    const tries = [...new Set([norm(wanted), core])];
+    for (const term of tries) {
+      input.focus();
+      setNative(input, term);
+      const opt = await waitFor(() => {
+        const menus = document.querySelectorAll('[class*="-menu"], [role="listbox"]');
+        for (const m of menus) {
+          const opts = [...m.querySelectorAll('[role="option"], [class*="-option"]')];
+          const hit = opts.find(o => {
+            const t = norm(o.textContent).replace(/^(KABUPATEN|KAB\.?|KOTA)\s+/, '');
+            return t === core || t === norm(wanted);
+          }) || (opts.length === 1 && norm(opts[0].textContent).includes(core) ? opts[0] : null);
+          if (hit) return hit;
+        }
+        return null;
+      }, 6000);
+      if (opt) {
+        opt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        opt.click();
+        log.push(`✓ ${labelText}: ${opt.textContent.trim()}`);
+        await jeda();
+        return true;
+      }
+      setNative(input, '');
+      await sleep(400);
+    }
+    log.push(`✗ ${labelText}: opsi "${wanted}" tidak ketemu, pilih manual lalu lanjutkan wilayah di bawahnya manual juga`);
+    return false;
+  }
+
+
+  // React-select generik di dalam scope (mis. modal): cek nilai terpilih,
+  // bila belum cocok ketik istilah cari lalu klik opsi yang cocok persis.
+  function reactSelectValue(labelText, scope = document) {
+    const input = regionInput(labelText, scope);
+    if (!input) return '';
+    let box = input;
+    for (let i = 0; i < 5 && box; i++) {
+      const sv = box.querySelector?.('[class*="singleValue"]');
+      if (sv && sv.textContent.trim()) return sv.textContent.trim();
+      box = box.parentElement;
+    }
+    return '';
+  }
+  async function setReactSelect(labelText, searchTerm, matchText, log, scope = document) {
+    const current = reactSelectValue(labelText, scope);
+    if (norm(current) === norm(matchText)) { log.push(`✓ ${labelText}: ${current} (sudah terpilih)`); return true; }
+    const input = await waitFor(() => {
+      const i = regionInput(labelText, scope);
+      return i && !i.disabled ? i : null;
+    }, 10000);
+    if (!input) { log.push(`✗ ${labelText}: dropdown tidak aktif/tidak ditemukan`); return false; }
+    input.focus();
+    setNative(input, searchTerm);
+    const opt = await waitFor(() => {
+      const menus = document.querySelectorAll('[class*="-menu"], [role="listbox"]');
+      for (const m of menus) {
+        const opts = [...m.querySelectorAll('[role="option"], [class*="-option"]')];
+        const hit = opts.find(o => norm(o.textContent) === norm(matchText));
+        if (hit) return hit;
+      }
+      return null;
+    }, 8000);
+    if (!opt) {
+      setNative(input, '');
+      log.push(`✗ ${labelText}: opsi "${matchText}" tidak ketemu, pilih manual`);
+      return false;
+    }
+    opt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    opt.click();
+    log.push(`✓ ${labelText}: ${opt.textContent.trim()}`);
+    await jeda();
+    return true;
+  }
+  async function setSelectIfNeeded(id, value, label, log) {
+    const el = await waitFor(() => byId(id));
+    if (!el) { log.push(`✗ ${label}: field tidak ditemukan`); return false; }
+    if (el.value === value) { log.push(`✓ ${label}: ${value} (sudah terpilih)`); return true; }
+    return setSelect(id, value, label, log);
+  }
+
+  // Alamat Template pendek (<15 karakter, mis. nama dusun saja) ditolak
+  // form baru: "Alamat terlalu pendek". Keputusan user 21-12-2026: cukup
+  // ditambah nama desa/kelurahan saja -> "ALAMAT, KELURAHAN" (huruf
+  // mengikuti Template). Bila gabungan masih <10 karakter, kecamatan
+  // ditambah sebagai cadangan terakhir. Alamat panjang tidak disentuh.
+  function composeAlamat(row) {
+    const asli = String(row.almt_pemberi || '').trim();
+    if (asli.length >= 15) return { alamat: asli, dilengkapi: false, cadanganKecamatan: false };
+    const kelurahan = String(row.kelurahan_pemberi || '').trim();
+    const kecamatan = String(row.kecamatan_pemberi || '').trim();
+    const parts = [asli];
+    if (kelurahan && !asli.toUpperCase().includes(kelurahan.toUpperCase())) parts.push(kelurahan);
+    let alamat = parts.filter(Boolean).join(', ');
+    let cadanganKecamatan = false;
+    if (alamat.length < 10 && kecamatan && !alamat.toUpperCase().includes(kecamatan.toUpperCase())) {
+      alamat = [alamat, kecamatan].filter(Boolean).join(', ');
+      cadanganKecamatan = true;
+    }
+    return { alamat, dilengkapi: alamat !== asli, cadanganKecamatan };
+  }
+
+  // Ikon kaca pembesar di sebelah NIK = verifikasi Dukcapil (wajib klik).
+  // Struktur form: input#identity_pemberi.nik di dalam div relatif, ikon
+  // search (svg) di div saudara sesudahnya. Klik ikonnya, lalu tunggu
+  // indikator hasil: toast/modal/alert baru, pesan validasi di dekat
+  // field NIK, atau field NIK ditandai invalid. Kembalikan
+  // { ok: true|false|null, pesan } — null = tidak ada indikator jelas.
+  async function verifyNikDukcapil(log) {
+    const nikEl = byId('identity_pemberi.nik');
+    if (!nikEl) { log.push('✗ Verifikasi Dukcapil: field NIK tidak ditemukan'); return { ok: false, pesan: 'field NIK hilang' }; }
+    const wrap = nikEl.parentElement;
+    const svg = wrap ? wrap.querySelector('svg') : null;
+    const clickable = svg ? (svg.closest('button, [role="button"], div') || svg) : null;
+    if (!clickable) {
+      log.push('⚠ Verifikasi Dukcapil: ikon kaca pembesar tidak ditemukan, klik manual ikon di sebelah NIK');
+      return { ok: null, pesan: 'ikon tidak ditemukan' };
+    }
+    // Potret teks indikator yang SUDAH ada, supaya yang lama tidak
+    // dikira hasil verifikasi (form bisa sudah menampilkan error lain).
+    const indicatorTexts = () => {
+      const texts = [];
+      document.querySelectorAll('.Toastify__toast, .swal2-popup, [role="alert"], [role="dialog"]')
+        .forEach(el => { const t = norm(el.textContent); if (t) texts.push(t); });
+      const box = nikEl.closest('.mb-3') || wrap;
+      if (box) box.querySelectorAll('.invalid-feedback, .valid-feedback, small, p')
+        .forEach(el => { const t = norm(el.textContent); if (t) texts.push(t); });
+      return texts;
+    };
+    const before = new Set(indicatorTexts());
+    const namaSebelum = byId('identity_pemberi.nama')?.value || '';
+    await sleep(800 + Math.random() * 1000); // jeda manusiawi sebelum klik
+    clickable.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    clickable.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    if (typeof clickable.click === 'function') clickable.click();
+    log.push('… Verifikasi Dukcapil: ikon kaca pembesar diklik, menunggu hasil');
+    status('Verifikasi Dukcapil berjalan, menunggu hasil...');
+    const GAGAL = /(TIDAK DITEMUKAN|TIDAK COCOK|TIDAK SESUAI|TIDAK VALID|TIDAK TERDAFTAR|GAGAL|ERROR|SALAH|BELUM TERDAFTAR)/;
+    const SUKSES = /(BERHASIL|TERVERIFIKASI|VALID|SESUAI|DITEMUKAN|COCOK|TERDAFTAR)/;
+    let sawLoading = false;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 15000) {
+      await sleep(300);
+      if (document.querySelector('.MuiCircularProgress-root, [role="progressbar"]') &&
+          [...document.querySelectorAll('[role="progressbar"]')].some(el => el.offsetParent !== null)) sawLoading = true;
+      const baru = indicatorTexts().filter(t => !before.has(t));
+      for (const t of baru) {
+        if (GAGAL.test(t)) { log.push(`✗ Verifikasi Dukcapil GAGAL: ${t.slice(0, 160)}`); return { ok: false, pesan: t }; }
+        if (SUKSES.test(t)) { log.push(`✓ Verifikasi Dukcapil: ${t.slice(0, 160)}`); return { ok: true, pesan: t }; }
+      }
+      if (nikEl.getAttribute('aria-invalid') === 'true' || nikEl.classList.contains('is-invalid')) {
+        const box = nikEl.closest('.mb-3');
+        const msg = box ? norm(box.querySelector('.invalid-feedback')?.textContent || '') : '';
+        if (msg && !before.has(msg)) {
+          log.push(`✗ Verifikasi Dukcapil: NIK ditandai tidak valid${msg ? ` — ${msg.slice(0, 160)}` : ''}`);
+          return { ok: false, pesan: msg || 'NIK invalid' };
+        }
+      }
+    }
+    // Tidak ada toast/pesan: bisa berarti sukses diam-diam. Jangan
+    // mengarang hasil — tandai ⚠, user wajib cek manual sebelum lanjut.
+    const namaSesudah = byId('identity_pemberi.nama')?.value || '';
+    const berubah = namaSesudah && namaSesudah !== namaSebelum
+      ? ' Nama Pemberi berubah setelah verifikasi, periksa kesesuaiannya.' : '';
+    log.push(`⚠ Verifikasi Dukcapil: tidak ada indikator hasil yang jelas dalam 15 detik${sawLoading ? ' (loading sempat terlihat)' : ''}. Periksa manual status NIK sebelum klik Selanjutnya.${berubah}`);
+    return { ok: null, pesan: 'tidak ada indikator' };
+  }
+
+
+  // ---------- Auto-Selanjutnya + Langkah 2 (beta4) ----------
+  const visible = el => !!el && el.getClientRects().length > 0;
+  function findButtonByText(text) {
+    return [...document.querySelectorAll('button')]
+      .find(b => !panel.contains(b) && visible(b) && norm(b.textContent).includes(norm(text))) || null;
+  }
+
+  // beta12: Auto-Simpan modal. Dipanggil HANYA setelah cek kurang/
+  // masalah modal bersih. Toggle OFF -> false (perilaku lama).
+  // ON -> jeda manusiawi 1-2,5 dtk (toggle dimatikan = batal), cek
+  // ulang tombol Simpan + error terlihat, lalu klik Simpan modal.
+  // Tidak pernah centang S&K / Konfirmasi final / submit / bayar.
+  async function autoSimpanModal(dialog, label, log, dialogFn) {
+    if (!$('#ahuAutoSimpan').checked) return false;
+    const cariBtn = d => d ? [...d.querySelectorAll('button')]
+      .find(b => visible(b) && norm(b.textContent).includes('SIMPAN')) || null : null;
+    let btn = cariBtn(dialog);
+    if (!btn || btn.disabled) {
+      status(`⛔ Auto-Simpan modal ${label} TIDAK klik: tombol Simpan ${btn ? 'masih disabled' : 'tidak ditemukan'}. Periksa manual, lalu klik Simpan sendiri.\n${log.join('\n')}`, true);
+      return true;
+    }
+    const jedaMs = 1000 + Math.random() * 1500;
+    status(`Modal ${label} lengkap + valid. Auto-Simpan modal ${label} dalam ${(jedaMs / 1000).toFixed(1).replace('.', ',')} detik — matikan toggle "Auto-Simpan modal" untuk membatalkan.\n${log.join('\n')}`);
+    await sleep(jedaMs);
+    if (!$('#ahuAutoSimpan').checked) {
+      status(`Auto-Simpan modal ${label} dibatalkan (toggle dimatikan). Klik "Simpan" sendiri bila sudah periksa.\n${log.join('\n')}`, true);
+      return true;
+    }
+    const dialog2 = dialogFn();
+    btn = cariBtn(dialog2);
+    const errors = dialog2 ? [...dialog2.querySelectorAll('.invalid-feedback')]
+      .filter(el => visible(el) && el.textContent.trim())
+      .map(el => el.textContent.trim()) : [];
+    if (!dialog2 || !btn || btn.disabled || errors.length) {
+      status(`⛔ Auto-Simpan modal ${label} TIDAK klik: ${!dialog2 ? 'modal sudah tertutup/berubah' : !btn ? 'tombol Simpan tidak ditemukan' : btn.disabled ? 'tombol Simpan jadi disabled' : 'error form: ' + [...new Set(errors)].join('; ')}. Periksa manual.\n${log.join('\n')}`, true);
+      return true;
+    }
+    btn.click();
+    log.push(`✓ Auto-Simpan modal ${label}: tombol Simpan diklik script`);
+    const tertutup = await waitFor(() => !dialogFn(), 10000, 300);
+    if (tertutup) status(`✓ Auto-Simpan modal ${label} berhasil, modal tertutup.\n${log.join('\n')}`);
+    else status(`⚠ Auto-Simpan modal ${label} sudah diklik tapi modal belum tertutup dalam 10 detik. Periksa pesan/error di modal, jangan klik Simpan berulang sebelum jelas.\n${log.join('\n')}`, true);
+    return true;
+  }
+  function step2Heading() {
+    return [...document.querySelectorAll('p, h1, h2, h3, h4, h5, h6')]
+      .find(el => visible(el) && norm(el.textContent) === 'INFORMASI PENERIMA FIDUSIA') || null;
+  }
+  function findPenerimaTable() {
+    return [...document.querySelectorAll('table')]
+      .find(t => { const h = norm(t.querySelector('thead')?.textContent || '');
+                   return h.includes('NAMA') && h.includes('EMAIL'); }) || null;
+  }
+  // Gerbang auto-Selanjutnya: SEMUA harus bersih. Kembalikan daftar
+  // alasan berhenti (kosong = boleh lanjut).
+  function checkStep1Ready(log, verif) {
+    const reasons = [];
+    const masalah = log.filter(l => l.startsWith('⚠') || l.startsWith('✗'));
+    if (masalah.length) reasons.push(`ada ${masalah.length} catatan ⚠/✗ di laporan (lihat di bawah)`);
+    if (!verif || verif.ok !== true || !norm(verif.pesan).includes('VALID SESUAI DUKCAPIL'))
+      reasons.push('verifikasi Dukcapil belum terkonfirmasi sukses ("VALID SESUAI DUKCAPIL")');
+    const wajib = [
+      ['identity_pemberi.jenis_pendaftaran', 'Pemberi Fidusia'],
+      ['identity_pemberi.kewarganegaraan', 'Kewarganegaraan'],
+      ['identity_pemberi.jenis_penggunaan', 'Jenis Penggunaan'],
+      ['identity_pemberi.nama', 'Nama Pemberi'],
+      ['identity_pemberi.jenis_kelamin', 'Jenis Kelamin'],
+      ['identity_pemberi.email', 'Email'],
+      ['identity_pemberi.no_tlpon', 'Nomor Telepon'],
+      ['identity_pemberi.npwp', 'NPWP'],
+      ['identity_pemberi.nik', 'NIK'],
+      ['identity_pemberi.kode_pos', 'Kode Pos'],
+      ['identity_pemberi.alamat', 'Alamat Lengkap'],
+    ];
+    for (const [id, label] of wajib) {
+      const el = byId(id);
+      if (!el || !String(el.value ?? '').trim()) reasons.push(`field wajib kosong: ${label}`);
+      else if (el.getAttribute('aria-invalid') === 'true' || el.classList.contains('is-invalid'))
+        reasons.push(`field ditandai tidak valid: ${label}`);
+    }
+    for (const label of ['Provinsi', 'Kabupaten/Kota', 'Kecamatan', 'Kelurahan/Desa']) {
+      const input = regionInput(label);
+      const box = input ? input.closest('div')?.parentElement?.parentElement : null;
+      const terpilih = box ? box.querySelector('[class*="singleValue"]') : null;
+      if (!terpilih || !terpilih.textContent.trim()) reasons.push(`wilayah belum terpilih: ${label}`);
+    }
+    const errors = [...document.querySelectorAll('.invalid-feedback')]
+      .filter(el => visible(el) && el.textContent.trim())
+      .map(el => el.textContent.trim());
+    if (errors.length) reasons.push(`error form terlihat: ${[...new Set(errors)].join('; ')}`);
+    return reasons;
+  }
+  // ---------- Langkah 2: modal penerima FIF (beta5) ----------
+  function penerimaDialog() {
+    return [...document.querySelectorAll('[role="dialog"], .MuiDialog-paper')]
+      .find(d => visible(d) && norm(d.textContent).includes('TAMBAH PENERIMA FIDUSIA')) || null;
+  }
+  function penerimaNames() {
+    const table = findPenerimaTable();
+    if (!table) return [];
+    return [...table.querySelectorAll('tbody tr')]
+      .map(tr => (tr.querySelectorAll('td')[1]?.textContent || '').trim())
+      .filter(n => n && !norm(n).includes('DATA TIDAK DITEMUKAN'));
+  }
+  function panelPenerimaValid() {
+    const email = $('#ahuEmailPenerima').value.trim();
+    const hp = $('#ahuHpPenerima').value.replace(/\D/g, '');
+    return { email, hp,
+      emailOk: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+      hpOk: hp.length >= 10 && hp.length <= 14 };
+  }
+  // Isi modal Tambah Penerima Fidusia korporasi FIF, BERHENTI sebelum
+  // Simpan. Email/HP penerima dari panel (diisi user sekali, tersimpan
+  // lokal, tidak di-hardcode); kosong/tidak valid = berhenti + sorot.
+  async function fillPenerimaModal(prevLog = []) {
+    if (state.modalBusy) return;
+    const dialog = penerimaDialog();
+    if (!dialog) return;
+    const { email, hp, emailOk, hpOk } = panelPenerimaValid();
+    if (!emailOk || !hpOk) {
+      $('#ahuEmailPenerima').style.border = emailOk ? '' : '2px solid #dc2626';
+      $('#ahuHpPenerima').style.border = hpOk ? '' : '2px solid #dc2626';
+      (emailOk ? $('#ahuHpPenerima') : $('#ahuEmailPenerima')).focus();
+      status(`⛔ BERHENTI sebelum Simpan: ${!emailOk ? 'Email penerima FIF' : 'HP penerima FIF'} di panel belum diisi/tidak valid (wajib di form penerima).\nIsi kolom panel yang disorot merah, script lanjut otomatis mengisi modal. Modal belum di-Simpan.\n${prevLog.join('\n')}`, true);
+      return; // modalHandled tetap false: watcher lanjut begitu panel valid
+    }
+    $('#ahuEmailPenerima').style.border = '';
+    $('#ahuHpPenerima').style.border = '';
+    state.modalBusy = true;
+    const log = [...prevLog];
+    try {
+      status('Mengisi modal Tambah Penerima Fidusia (FIF)...');
+      await setSelectIfNeeded('identity_penerima.jenis_pendaftaran', 'korporasi', 'Penerima Korporasi', log);
+      await setSelectIfNeeded('identity_penerima.id_jenis_korporasi', '1', 'Jenis Korporasi Indonesia', log);
+      await setSelectIfNeeded('identity_penerima.sub_jenis_korporasi', 'lembaga_keuangan_bukan_bank', 'Jenis Industri Lembaga Keuangan Bukan Bank', log);
+      await setReactSelect('Jenis Badan Hukum', 'Perseroan Persekutuan Modal (PT)',
+        'Perseroan Persekutuan Modal (PT)', log, dialog);
+      await setReactSelect('Nama', 'FEDERAL INTERNATIONAL FINANCE',
+        'PT FEDERAL INTERNATIONAL FINANCE', log, dialog);
+      // NPWP + No.SK + alamat auto dari sistem setelah nama dipilih.
+      const autoOk = await waitFor(() =>
+        (byId('identity_penerima.npwp')?.value || '').trim() &&
+        (byId('identity_penerima.no_sk')?.value || '').trim() &&
+        (byId('identity_penerima.alamat')?.value || '').trim(), 10000, 300);
+      log.push(autoOk ? '✓ NPWP, No. SK, alamat penerima terisi otomatis dari sistem'
+                      : '⚠ NPWP/No. SK/alamat belum terisi otomatis, periksa pilihan Nama');
+      await setText('identity_penerima.email', email, 'Email penerima (dari panel)', log);
+      await setText('identity_penerima.no_tlpon', hp, 'Nomor Telepon penerima (dari panel)', log);
+      await setText('identity_penerima.nama_kantor',
+        'PT Federal International Finance Cabang Yogyakarta', 'Nama Kantor Cabang', log);
+      await sleep(800); // validasi form render
+      // Verifikasi semua wajib + tanpa error terlihat di modal.
+      const kurang = [];
+      for (const [id, label] of [
+        ['identity_penerima.jenis_pendaftaran', 'Penerima Fidusia'],
+        ['identity_penerima.id_jenis_korporasi', 'Jenis Korporasi'],
+        ['identity_penerima.npwp', 'NPWP'],
+        ['identity_penerima.email', 'Email'],
+        ['identity_penerima.no_tlpon', 'Nomor Telepon'],
+        ['identity_penerima.no_sk', 'No. SK'],
+        ['identity_penerima.kode_pos', 'Kode Pos'],
+        ['identity_penerima.alamat', 'Alamat Lengkap'],
+      ]) {
+        const el = byId(id);
+        if (!el || !String(el.value ?? '').trim()) kurang.push(`wajib kosong: ${label}`);
+        else if (el.getAttribute('aria-invalid') === 'true' || el.classList.contains('is-invalid'))
+          kurang.push(`tidak valid: ${label}`);
+      }
+      if (!norm(reactSelectValue('Jenis Badan Hukum', dialog)).includes('PERSEROAN'))
+        kurang.push('wajib belum terpilih: Jenis Badan Hukum');
+      if (!norm(reactSelectValue('Nama', dialog)).includes('FEDERAL INTERNATIONAL FINANCE'))
+        kurang.push('wajib belum terpilih: Nama FIF');
+      for (const label of ['Provinsi', 'Kabupaten/Kota', 'Kecamatan', 'Kelurahan/Desa'])
+        if (!reactSelectValue(label, dialog)) kurang.push(`wilayah belum terpilih: ${label}`);
+      const errors = [...dialog.querySelectorAll('.invalid-feedback')]
+        .filter(el => visible(el) && el.textContent.trim())
+        .map(el => el.textContent.trim());
+      if (errors.length) kurang.push(`error form: ${[...new Set(errors)].join('; ')}`);
+      const masalah = log.filter(l => l.startsWith('⚠') || l.startsWith('✗'));
+      state.modalHandled = true;
+      if (kurang.length || masalah.length) {
+        status(`⛔ Modal penerima berhenti sebelum Simpan, masih ada yang kurang:\n- ${[...kurang, ...masalah].join('\n- ')}\nPerbaiki manual, lalu klik Simpan sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      if (await autoSimpanModal(dialog, 'penerima FIF', log, penerimaDialog)) return;
+      status(`Modal penerima FIF lengkap. Auto-Simpan modal MATI — periksa, lalu klik "Simpan" SENDIRI.\nSetelah tersimpan dan tabel berisi FIF, ${$('#ahuAutoNext').checked ? 'script auto-klik Selanjutnya ke Langkah 3' : 'klik Selanjutnya manual (Auto mati)'}.\n${log.join('\n')}`);
+    } catch (err) {
+      state.modalHandled = true;
+      status(`Berhenti mengisi modal penerima karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.modalBusy = false;
+    }
+  }
+  // Deteksi Langkah 3: heading aslinya "Akta Notaris Jaminan Fidusia"
+  // (beta5 mencari "INFORMASI JAMINAN" yang hanya ada di label stepper,
+  // jadi timeout padahal sudah sampai). Field information_jaminan.*
+  // adalah penanda paling pasti.
+  function step3Heading() {
+    if (byId('information_jaminan.nomor_akta_notaris')) return byId('information_jaminan.nomor_akta_notaris');
+    return [...document.querySelectorAll('p, h1, h2, h3, h4, h5, h6')]
+      .find(el => visible(el) && norm(el.textContent) === 'AKTA NOTARIS JAMINAN FIDUSIA') || null;
+  }
+  function step4Heading() {
+    // Penanda pasti Langkah 4: heading seksi "Jenis Objek Jaminan"
+    // (label stepper hanya "Objek Jaminan") / checkbox S&K.
+    return [...document.querySelectorAll('p, h1, h2, h3, h4, h5, h6')]
+      .find(el => visible(el) && norm(el.textContent) === 'JENIS OBJEK JAMINAN')
+      || [...document.querySelectorAll('label')]
+        .find(el => visible(el) && norm(el.textContent).includes('SAYA SETUJU DENGAN SYARAT'))
+      || null;
+  }
+  // Tabel penerima sudah berisi FIF (user sudah Simpan): auto-Selanjutnya
+  // ke Langkah 3 bila checkbox ON, lalu berhenti minta HTML Langkah 3.
+  async function handleStep2Ready(prevLog = []) {
+    if (state.step2Busy || state.step2NextClicked || penerimaDialog()) return;
+    const names = penerimaNames();
+    if (!names.some(n => norm(n).includes('FEDERAL INTERNATIONAL FINANCE'))) return;
+    if (!$('#ahuAutoNext').checked) {
+      if (!state.step2ReadyNotified) {
+        state.step2ReadyNotified = true;
+        status(`Penerima FIF sudah ada di tabel. Auto Selanjutnya MATI — klik "Selanjutnya" sendiri ke Langkah 3, lalu kirim HTML/screenshot Langkah 3.\n${prevLog.join('\n')}`);
+      }
+      return;
+    }
+    state.step2Busy = true;
+    const log = [...prevLog, '✓ Tabel penerima berisi PT FEDERAL INTERNATIONAL FINANCE'];
+    try {
+      const btnNext = findButtonByText('Selanjutnya');
+      if (!btnNext) { status(`Penerima FIF ada di tabel tapi tombol Selanjutnya tidak ditemukan. Klik manual.\n${log.join('\n')}`, true); return; }
+      status('Penerima FIF tersimpan. Auto-klik Selanjutnya ke Langkah 3...');
+      await sleep(1000 + Math.random() * 1500); // jeda manusiawi
+      if (!$('#ahuAutoNext').checked || penerimaDialog() || !penerimaNames().some(n => norm(n).includes('FEDERAL INTERNATIONAL FINANCE'))) {
+        status(`Auto Selanjutnya dibatalkan (checkbox dimatikan/modal terbuka). Klik Selanjutnya sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      state.step2NextClicked = true;
+      btnNext.click();
+      log.push('✓ Auto-klik Selanjutnya Langkah 2 -> 3');
+      const arrived = await waitFor(() => step3Heading() && !step2Heading(), 10000, 300);
+      if (!arrived) {
+        status(`Sudah klik Selanjutnya tapi Langkah 3 belum terdeteksi dalam 10 detik. Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+        return;
+      }
+      log.push('✓ Sampai Langkah 3 Informasi Jaminan');
+      state.step3Handled = true; // watcher tidak dobel menangani
+      await handleStep3(log);
+    } finally {
+      state.step2Busy = false;
+    }
+  }
+  // Langkah 2: tabel kosong -> klik + Tambah -> isi modal FIF -> berhenti
+  // sebelum Simpan. Tabel berisi FIF -> handleStep2Ready. Berisi bukan
+  // FIF -> tidak klik Tambah, berhenti.
+  async function handleStep2(prevLog = []) {
+    if (state.step2Busy) return;
+    if (penerimaDialog()) { await fillPenerimaModal(prevLog); return; }
+    const names = penerimaNames();
+    if (names.some(n => norm(n).includes('FEDERAL INTERNATIONAL FINANCE'))) {
+      await handleStep2Ready(prevLog); return;
+    }
+    if (names.length) {
+      if (!state.step2NonFifNotified) {
+        state.step2NonFifNotified = true;
+        status(`⛔ BERHENTI di Langkah 2: tabel penerima berisi bukan FIF (${names.join(', ')}). Script TIDAK klik + Tambah. Periksa manual.\n${prevLog.join('\n')}`, true);
+      }
+      return;
+    }
+    if (state.step2TambahClicked) return; // anti dobel klik + Tambah
+    state.step2Busy = true;
+    const log = [...prevLog];
+    try {
+      // Tunggu tabel penerima benar-benar tampil + stabil, lalu cek
+      // ulang isi tabel sebelum klik (data bisa telat termuat).
+      const table = await waitFor(() => findPenerimaTable(), 5000, 300);
+      await sleep(600 + Math.random() * 700);
+      const names2 = penerimaNames();
+      if (names2.some(n => norm(n).includes('FEDERAL INTERNATIONAL FINANCE'))) {
+        state.step2Busy = false; await handleStep2Ready(log); return;
+      }
+      if (names2.length) {
+        if (!state.step2NonFifNotified) {
+          state.step2NonFifNotified = true;
+          status(`⛔ BERHENTI di Langkah 2: tabel penerima berisi bukan FIF (${names2.join(', ')}). Script TIDAK klik + Tambah. Periksa manual.\n${log.join('\n')}`, true);
+        }
+        return;
+      }
+      if (!table) {
+        status(`Langkah 2 terdeteksi tapi tabel penerima belum tampil. Tunggu sebentar lalu klik "Isi record" (Alt+S) untuk mencoba lagi.\n${log.join('\n')}`, true);
+        return;
+      }
+      const btnTambah = [...document.querySelectorAll('button')]
+        .find(b => !panel.contains(b) && visible(b) && /^\+?\s*TAMBAH$/.test(norm(b.textContent))) || null;
+      if (!btnTambah) {
+        status(`Langkah 2 terdeteksi dan tabel penerima kosong, tapi tombol "+ Tambah" tidak ditemukan. Klik manual, script akan mengisi modalnya.\n${log.join('\n')}`, true);
+        return;
+      }
+      status('Langkah 2: tabel penerima kosong, mengklik + Tambah...');
+      await sleep(800 + Math.random() * 1000);
+      state.step2TambahClicked = true;
+      btnTambah.click();
+      log.push('✓ Langkah 2: klik + Tambah (tabel penerima kosong)');
+      const dialog = await waitFor(() => penerimaDialog(), 8000, 300);
+      if (!dialog) {
+        status(`Sudah klik + Tambah tapi modal Tambah Penerima Fidusia belum terdeteksi. Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+        return;
+      }
+      state.step2Busy = false;
+      await fillPenerimaModal(log);
+    } finally {
+      state.step2Busy = false;
+    }
+  }
+
+
+  // ---------- Langkah 3: Informasi Jaminan + modal perjanjian (beta6) ----------
+  // Parse tanggal Template: DD-MM-YYYY (format resmi), DD/MM/YYYY,
+  // YYYY-MM-DD, atau "21 Desember 2026". Kembalikan Date lokal / null.
+  const BULAN_ID = { JANUARI:0, FEBRUARI:1, MARET:2, APRIL:3, MEI:4, JUNI:5,
+    JULI:6, AGUSTUS:7, SEPTEMBER:8, OKTOBER:9, NOVEMBER:10, DESEMBER:11 };
+  function parseTanggalID(v) {
+    const t = String(v ?? '').trim();
+    if (!t) return null;
+    let m = t.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    m = t.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+    if (m && BULAN_ID[m[2].toUpperCase()] !== undefined)
+      return new Date(+m[3], BULAN_ID[m[2].toUpperCase()], +m[1]);
+    return null;
+  }
+  const fmtTgl = d => `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+  // Flatpickr: hidden input ber-id + text input saudara. Utamakan API
+  // instance (_flatpickr.setDate dengan triggerChange), verifikasi nilai
+  // tampil; fallback ketik DD-MM-YYYY / DD/MM/YYYY / YYYY-MM-DD + blur.
+  async function setFlatpickr(id, date, label, log) {
+    const hidden = await waitFor(() => byId(id));
+    if (!hidden) { log.push(`✗ ${label}: field tanggal tidak ditemukan`); return false; }
+    const box = hidden.parentElement;
+    const text = box ? [...box.querySelectorAll('input')].find(i => i !== hidden && i.type !== 'hidden') : null;
+    const fp = hidden._flatpickr || text?._flatpickr || null;
+    const tampil = () => String(text?.value || hidden.value || '').trim();
+    if (fp && typeof fp.setDate === 'function') {
+      try { fp.setDate(date, true); } catch (e) { /* lanjut verifikasi/fallback */ }
+      await sleep(400);
+      if (tampil()) {
+        hidden.dispatchEvent(new Event('input', { bubbles: true }));
+        hidden.dispatchEvent(new Event('change', { bubbles: true }));
+        log.push(`✓ ${label}: ${tampil()}`);
+        await jeda();
+        return true;
+      }
+    }
+    if (text) {
+      for (const cand of [fmtTgl(date), fmtTgl(date).replace(/-/g, '/'),
+                          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`]) {
+        text.focus(); setNative(text, cand);
+        text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        text.blur();
+        await sleep(500);
+        document.body.click(); // tutup kalender bila terbuka
+        if (tampil() && parseTanggalID(tampil()) &&
+            fmtTgl(parseTanggalID(tampil())) === fmtTgl(date)) {
+          log.push(`✓ ${label}: ${tampil()} (diketik)`);
+          await jeda();
+          return true;
+        }
+      }
+    }
+    log.push(`✗ ${label}: tanggal ${fmtTgl(date)} tidak berhasil terpasang (tampil: "${tampil() || 'kosong'}"), isi manual`);
+    return false;
+  }
+  function perjanjianDialog() {
+    return [...document.querySelectorAll('[role="dialog"], .MuiDialog-paper')]
+      .find(d => visible(d) && norm(d.textContent).includes('TAMBAH INFORMASI PERJANJIAN POKOK')) || null;
+  }
+  function perjanjianTable() {
+    return [...document.querySelectorAll('table')]
+      .find(t => { const h = norm(t.querySelector('thead')?.textContent || '');
+                   return h.includes('NAMA PERJANJIAN') && h.includes('NOMOR PERJANJIAN'); }) || null;
+  }
+  function perjanjianRows() {
+    const table = perjanjianTable();
+    if (!table) return [];
+    return [...table.querySelectorAll('tbody tr')]
+      .map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.trim()).join(' | '))
+      .filter(t => t && !norm(t).includes('BELUM ADA DATA PERJANJIAN POKOK'));
+  }
+  // KURS react-select: opsi persis belum diketahui, coba istilah cari
+  // Rupiah/IDR/Indonesia, klik opsi yang mengandung RUPIAH/IDR.
+  async function setKursRupiah(log, scope, label = 'KURS') {
+    const current = reactSelectValue(label, scope);
+    if (/RUPIAH|IDR/.test(norm(current))) { log.push(`✓ ${label}: ${current} (sudah terpilih)`); return true; }
+    const input = await waitFor(() => {
+      const i = regionInput(label, scope);
+      return i && !i.disabled ? i : null;
+    }, 8000);
+    if (!input) { log.push(`✗ ${label}: dropdown tidak ditemukan`); return false; }
+    for (const term of ['IDR', 'Rupiah', 'Indonesia']) {
+      input.focus(); setNative(input, term);
+      const opt = await waitFor(() => {
+        for (const m of document.querySelectorAll('[class*="-menu"], [role="listbox"]')) {
+          const opts = [...m.querySelectorAll('[role="option"], [class*="-option"]')];
+          const hit = opts.find(o => /RUPIAH/.test(norm(o.textContent)))
+                   || opts.find(o => /\bIDR\b/.test(norm(o.textContent)));
+          if (hit) return hit;
+        }
+        return null;
+      }, 5000);
+      if (opt) {
+        opt.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        opt.click();
+        log.push(`✓ ${label}: ${opt.textContent.trim()}`);
+        await jeda();
+        return true;
+      }
+      setNative(input, '');
+      await sleep(400);
+    }
+    log.push(`✗ ${label}: opsi Rupiah/IDR tidak ketemu, pilih manual`);
+    return false;
+  }
+  // Isi modal Tambah Informasi Perjanjian Pokok, BERHENTI sebelum Simpan.
+  async function fillPerjanjianModal(prevLog = []) {
+    if (state.perjanjianBusy) return;
+    const dialog = perjanjianDialog();
+    if (!dialog) return;
+    if (!state.rows.length) {
+      status('Modal Perjanjian Pokok terbuka tapi Excel belum dimuat. Pilih file Excel Template di panel, lalu klik tombol Isi / Alt+Shift+F.', true);
+      return;
+    }
+    const row = { ...state.rows[state.index] };
+    state.perjanjianBusy = true;
+    const log = [...prevLog];
+    try {
+      status('Mengisi modal Tambah Informasi Perjanjian Pokok...');
+      await setText('dialog_nama_perjanjian', 'Perjanjian Pembiayaan Konsumen',
+        'Nama / Jenis Perjanjian', log);
+      await setText('dialog_no_perjanjian', row.no_perjanjian,
+        'Nomor Perjanjian (nomor kontrak)', log);
+      const tglPerjanjian = parseTanggalID(row.tgl_perjanjian);
+      if (tglPerjanjian) await setFlatpickr('dialog_tgl_perjanjian', tglPerjanjian,
+        'Tanggal Perjanjian', log);
+      else log.push(`⚠ Tanggal Perjanjian: tgl_perjanjian kosong/tidak terbaca di Excel ("${row.tgl_perjanjian || ''}"), isi manual`);
+      await setKursRupiah(log, dialog);
+      // Nilai KURS: untuk Rupiah harusnya 1; bila sistem sudah mengisi
+      // angka bukan 0, jangan diubah. Masih 0/kosong -> isi 1.
+      await sleep(600);
+      const kursEl = byId('dialog_nilai_kurs');
+      const kursNow = String(kursEl?.value ?? '').replace(/[^\d]/g, '');
+      if (!kursNow || kursNow === '0') {
+        await setText('dialog_nilai_kurs', '1', 'Nilai KURS (Rupiah = 1)', log);
+      } else {
+        log.push(`✓ Nilai KURS: ${kursEl.value} (sudah terisi sistem)`);
+      }
+      // Nilai Nominal = pokok_dasar (pokok pembiayaan; script lama
+      // mengisi field penjaminan dari sini). Fallback nilai penjaminan.
+      const nominalRaw = row.pokok_dasar || row['jaminan_fidusia[]'] || row.penjaminan || '';
+      const nominal = String(nominalRaw).replace(/[^\d]/g, '');
+      if (nominal && nominal !== '0') {
+        await setText('dialog_nominal', nominal,
+          `Nilai Nominal (${row.pokok_dasar ? 'pokok_dasar' : 'nilai penjaminan'})`, log);
+      } else {
+        log.push('⚠ Nilai Nominal: pokok_dasar kosong/0 di Excel, isi manual');
+      }
+      // Nominal Rupiah + Sebutan Nominal auto dari sistem: tunggu + verifikasi.
+      const autoOk = await waitFor(() => {
+        const rp = String(byId('dialog_nominal_rupiah')?.value ?? '').replace(/[^\d]/g, '');
+        const tb = String(byId('dialog_terbilang')?.value ?? '').trim();
+        return rp && rp !== '000' && tb ? { rp, tb } : null;
+      }, 8000, 300);
+      if (autoOk) log.push('✓ Nominal Rupiah + Sebutan Nominal terisi otomatis dari sistem');
+      else log.push('⚠ Nominal Rupiah/Sebutan Nominal belum terisi otomatis, periksa KURS + Nilai Nominal');
+      await sleep(600);
+      const kurang = [];
+      for (const [id, label] of [
+        ['dialog_nama_perjanjian', 'Nama / Jenis Perjanjian'],
+        ['dialog_no_perjanjian', 'Nomor Perjanjian'],
+        ['dialog_nilai_kurs', 'Nilai KURS'],
+        ['dialog_nominal', 'Nilai Nominal'],
+        ['dialog_nominal_rupiah', 'Nominal Rupiah'],
+        ['dialog_terbilang', 'Sebutan Nominal'],
+      ]) {
+        const el = byId(id);
+        const v = String(el?.value ?? '').trim();
+        if (!el || !v || v === '0' || v === '0,00') kurang.push(`wajib kosong: ${label}`);
+        else if (el.getAttribute('aria-invalid') === 'true' || el.classList.contains('is-invalid'))
+          kurang.push(`tidak valid: ${label}`);
+      }
+      const tglEl = byId('dialog_tgl_perjanjian');
+      const tglBox = tglEl?.parentElement;
+      const tglText = tglBox ? [...tglBox.querySelectorAll('input')].find(i => i !== tglEl && i.type !== 'hidden') : null;
+      if (!String(tglText?.value || tglEl?.value || '').trim()) kurang.push('wajib kosong: Tanggal Perjanjian');
+      if (!/RUPIAH|IDR/.test(norm(reactSelectValue('KURS', dialog)))) kurang.push('wajib belum terpilih: KURS IDR');
+      const errors = [...dialog.querySelectorAll('.invalid-feedback')]
+        .filter(el => visible(el) && el.textContent.trim())
+        .map(el => el.textContent.trim());
+      if (errors.length) kurang.push(`error form: ${[...new Set(errors)].join('; ')}`);
+      const masalah = log.filter(l => l.startsWith('⚠') || l.startsWith('✗'));
+      state.perjanjianHandled = true;
+      if (kurang.length || masalah.length) {
+        status(`⛔ Modal perjanjian pokok berhenti sebelum Simpan, masih ada yang kurang:\n- ${[...kurang, ...masalah].join('\n- ')}\nPerbaiki manual, lalu klik Simpan sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      if (await autoSimpanModal(dialog, 'perjanjian pokok', log, perjanjianDialog)) return;
+      status(`Modal perjanjian pokok lengkap. Auto-Simpan modal MATI — periksa, lalu klik "Simpan" SENDIRI.\nSetelah tersimpan dan tabel perjanjian berisi, ${$('#ahuAutoNext').checked ? 'script auto-klik Selanjutnya ke Langkah 4' : 'klik Selanjutnya manual (Auto mati)'}.\n${log.join('\n')}`);
+    } catch (err) {
+      state.perjanjianHandled = true;
+      status(`Berhenti mengisi modal perjanjian pokok karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.perjanjianBusy = false;
+    }
+  }
+  // Setelah user Simpan perjanjian dan tabel berisi: auto-Selanjutnya
+  // ke Langkah 4 bila checkbox ON, lalu berhenti minta HTML Langkah 4.
+  async function handleStep3Ready(prevLog = []) {
+    if (state.step3Busy || state.step3NextClicked || perjanjianDialog()) return;
+    const rows = perjanjianRows();
+    if (!rows.length) return;
+    if (!$('#ahuAutoNext').checked) {
+      if (!state.step3ReadyNotified) {
+        state.step3ReadyNotified = true;
+        status(`Tabel perjanjian pokok sudah berisi. Auto Selanjutnya MATI — klik "Selanjutnya" sendiri ke Langkah 4, lalu kirim HTML/screenshot Langkah 4.\n${prevLog.join('\n')}`);
+      }
+      return;
+    }
+    state.step3Busy = true;
+    const log = [...prevLog, `✓ Tabel perjanjian pokok berisi: ${rows[0].slice(0, 120)}`];
+    try {
+      const btnNext = findButtonByText('Selanjutnya');
+      if (!btnNext) { status(`Perjanjian pokok ada di tabel tapi tombol Selanjutnya tidak ditemukan. Klik manual.\n${log.join('\n')}`, true); return; }
+      status('Perjanjian pokok tersimpan. Auto-klik Selanjutnya ke Langkah 4...');
+      await sleep(1000 + Math.random() * 1500);
+      if (!$('#ahuAutoNext').checked || perjanjianDialog()) {
+        status(`Auto Selanjutnya dibatalkan (checkbox dimatikan/modal terbuka). Klik Selanjutnya sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      state.step3NextClicked = true;
+      btnNext.click();
+      log.push('✓ Auto-klik Selanjutnya Langkah 3 -> 4');
+      const arrived = await waitFor(() => step4Heading() && !step3Heading(), 10000, 300);
+      if (!arrived) {
+        status(`Sudah klik Selanjutnya tapi Langkah 4 belum terdeteksi dalam 10 detik. Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+        return;
+      }
+      log.push('✓ Sampai Langkah 4 Objek Jaminan');
+      state.step4Handled = true; // watcher tidak dobel menangani
+      state.step3Busy = false;
+      await handleStep4(log);
+    } finally {
+      state.step3Busy = false;
+    }
+  }
+  // Langkah 3: nomor+tanggal akta, verifikasi notaris auto, jangka
+  // waktu, lalu Tambah Data -> modal perjanjian (berhenti sebelum Simpan).
+  async function handleStep3(prevLog = []) {
+    if (state.step3Busy) return;
+    if (perjanjianDialog()) { await fillPerjanjianModal(prevLog); return; }
+    if (perjanjianRows().length) { await handleStep3Ready(prevLog); return; }
+    if (!state.rows.length) {
+      status('Sampai Langkah 3 Informasi Jaminan, tapi Excel belum dimuat. Pilih file Excel Template di panel, pastikan record terpilih benar, lalu klik tombol Isi / Alt+Shift+F.', true);
+      return;
+    }
+    const row = { ...state.rows[state.index] };
+    const tglAkta = parseTanggalID(row.tgl_akta);
+    const hariIni = new Date(); hariIni.setHours(23, 59, 59, 999);
+    if (tglAkta && tglAkta > hariIni) {
+      status(`⛔ BERHENTI sebelum mengisi Langkah 3: tanggal akta record ini ${fmtTgl(tglAkta)} adalah MASA DEPAN (hari ini ${fmtTgl(new Date())}), form menolak tanggal masa depan.\nPeriksa record terpilih di panel / tgl_akta di Excel. Form belum disentuh.`, true);
+      return;
+    }
+    state.step3Busy = true;
+    const log = [...prevLog];
+    try {
+      status(`Mengisi Langkah 3 untuk akta ${row.no_akta || '—'}...`);
+      const noAkta = String(row.no_akta || '').replace(/[^\d]/g, '');
+      if (noAkta) await setText('information_jaminan.nomor_akta_notaris', noAkta, 'Nomor Akta', log);
+      else log.push('⚠ Nomor Akta: no_akta kosong di Excel, isi manual');
+      if (tglAkta) await setFlatpickr('information_jaminan.tgl_akta', tglAkta, 'Tanggal Akta', log);
+      else log.push(`⚠ Tanggal Akta: tgl_akta kosong/tidak terbaca di Excel ("${row.tgl_akta || ''}"), isi manual`);
+      // Notaris + kedudukan auto dari akun login: JANGAN diubah,
+      // hanya verifikasi + laporkan nama notarisnya di panel.
+      await sleep(600);
+      const namaNotaris = reactSelectValue('Nama Notaris / Kedudukan');
+      if (namaNotaris) log.push(`✓ Nama Notaris / Kedudukan (auto, tidak diubah): ${namaNotaris}`);
+      else log.push('⚠ Nama Notaris / Kedudukan belum terisi otomatis, periksa akun login');
+      for (const label of ['Provinsi', 'Kabupaten/Kota']) {
+        const v = reactSelectValue(label);
+        if (v) log.push(`✓ ${label} kedudukan (auto, tidak diubah): ${v}`);
+        else log.push(`⚠ ${label} kedudukan belum terisi otomatis, periksa manual`);
+      }
+      // Switch notaris pengganti: biarkan TIDAK.
+      const switchLabel = [...document.querySelectorAll('label')]
+        .find(l => /NOTARIS PENGGANTI/.test(norm(l.textContent)));
+      const switchInput = switchLabel?.parentElement?.querySelector('input[type="checkbox"]')
+        || document.querySelector('input[type="checkbox"].MuiSwitch-input');
+      if (switchInput && switchInput.checked)
+        log.push('⚠ Switch notaris pengganti dalam keadaan YA, script tidak mengubahnya — matikan manual bila tidak ada pengganti');
+      else log.push('✓ Notaris pengganti: TIDAK (dibiarkan)');
+      // Jangka waktu perjanjian dari Template.
+      const mulai = parseTanggalID(row.tgl_jangka_waktu);
+      const akhir = parseTanggalID(row.tgl_jangka_waktu_akhir);
+      if (mulai) await setFlatpickr('information_jaminan.tgl_mulai_perjanjian', mulai,
+        'Jangka Waktu Mulai', log);
+      else log.push(`⚠ Jangka Waktu Mulai: tgl_jangka_waktu kosong/tidak terbaca di Excel ("${row.tgl_jangka_waktu || ''}"), isi manual`);
+      if (akhir) await setFlatpickr('information_jaminan.tgl_akhir_perjanjian', akhir,
+        'Jangka Waktu Selesai', log);
+      else log.push(`⚠ Jangka Waktu Selesai: tgl_jangka_waktu_akhir kosong/tidak terbaca di Excel ("${row.tgl_jangka_waktu_akhir || ''}"), isi manual`);
+      if (mulai && akhir && akhir <= mulai)
+        log.push(`⚠ Jangka waktu selesai (${fmtTgl(akhir)}) tidak sesudah mulai (${fmtTgl(mulai)}) — periksa tgl_jangka_waktu_akhir di Excel (harus dari PPK)`);
+      await sleep(600);
+      const masalah = log.filter(l => l.startsWith('⚠') || l.startsWith('✗'));
+      if (masalah.length) {
+        status(`⛔ Langkah 3 berhenti sebelum Tambah Data, masih ada yang kurang:\n- ${masalah.join('\n- ')}\nPerbaiki manual, lalu klik "Tambah Data" sendiri (script akan mengisi modal perjanjian) atau klik tombol Isi lagi.\n${log.join('\n')}`, true);
+        return;
+      }
+      const btnTambah = findButtonByText('Tambah Data');
+      if (!btnTambah) {
+        status(`Langkah 3 terisi tapi tombol "Tambah Data" perjanjian pokok tidak ditemukan. Klik manual, script akan mengisi modalnya.\n${log.join('\n')}`, true);
+        return;
+      }
+      status('Langkah 3 terisi. Mengklik Tambah Data perjanjian pokok...');
+      await sleep(800 + Math.random() * 1000);
+      btnTambah.click();
+      log.push('✓ Langkah 3: klik Tambah Data (tabel perjanjian pokok kosong)');
+      const dialog = await waitFor(() => perjanjianDialog(), 8000, 300);
+      if (!dialog) {
+        status(`Sudah klik Tambah Data tapi modal Perjanjian Pokok belum terdeteksi. Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+        return;
+      }
+      state.step3Busy = false;
+      await fillPerjanjianModal(log);
+    } catch (err) {
+      status(`Berhenti mengisi Langkah 3 karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.step3Busy = false;
+    }
+  }
+
+
+  // ---------- Langkah 4: Objek Jaminan (beta7) ----------
+  function objekDialog() {
+    return [...document.querySelectorAll('[role="dialog"], .MuiDialog-paper')]
+      .find(d => visible(d) && norm(d.textContent).includes('TAMBAH JENIS OBJEK JAMINAN')) || null;
+  }
+  function nilaiDialog() {
+    return [...document.querySelectorAll('[role="dialog"], .MuiDialog-paper')]
+      .find(d => visible(d) && norm(d.textContent).includes('TAMBAH NILAI PENJAMINAN')) || null;
+  }
+  // Tombol + Tambah di seksi ber-heading persis headingText.
+  function sectionTambahButton(headingText) {
+    const head = [...document.querySelectorAll('p, h1, h2, h3, h4, h5, h6')]
+      .find(el => visible(el) && norm(el.textContent) === norm(headingText));
+    if (!head) return null;
+    let box = head;
+    for (let i = 0; i < 6 && box; i++) {
+      const btn = [...box.querySelectorAll('button')]
+        .find(b => !panel.contains(b) && visible(b) && norm(b.textContent).includes('TAMBAH'));
+      if (btn) return btn;
+      box = box.parentElement;
+    }
+    return null;
+  }
+  function sectionText(headingText) {
+    const head = [...document.querySelectorAll('p, h1, h2, h3, h4, h5, h6')]
+      .find(el => visible(el) && norm(el.textContent) === norm(headingText));
+    if (!head) return '';
+    const fs = head.closest('fieldset') || head.parentElement?.parentElement;
+    return fs ? norm(fs.textContent) : '';
+  }
+  // Objek sudah tersimpan? Penanda: No. Rangka record tampil di halaman
+  // (di luar panel/modal) atau seksi Jenis Objek berisi lebih dari
+  // heading + tombol Tambah. Nilai rangka tidak pernah ditulis ke log.
+  function objekAda() {
+    const row = state.rows[state.index] || {};
+    const rangka = norm(row['category[0][input][22]'] || row.no_rangka || '');
+    if (rangka && !objekDialog()) {
+      const bodyText = norm(document.body.textContent || '');
+      const panelText = norm(panel.textContent || '');
+      if (bodyText.includes(rangka) && !panelText.includes(rangka)) return true;
+    }
+    const sisa = sectionText('Jenis Objek Jaminan')
+      .replace('JENIS OBJEK JAMINAN', '').replace(/\+?\s*TAMBAH/g, '').trim();
+    return sisa.length > 10 && !sisa.includes('BELUM ADA');
+  }
+  function nilaiKosong() {
+    return [...document.querySelectorAll('p, div, span')]
+      .some(el => visible(el) && norm(el.textContent).includes('BELUM ADA DATA NILAI PENJAMINAN'));
+  }
+  // Isi modal Tambah Jenis Objek Jaminan, BERHENTI sebelum Simpan.
+  async function fillObjekModal(prevLog = []) {
+    if (state.objekBusy) return;
+    const dialog = objekDialog();
+    if (!dialog) return;
+    if (!state.rows.length) {
+      status('Modal Jenis Objek Jaminan terbuka tapi Excel belum dimuat. Pilih file Excel Template di panel, lalu klik tombol Isi / Alt+Shift+F.', true);
+      return;
+    }
+    const row = { ...state.rows[state.index] };
+    state.objekBusy = true;
+    const log = [...prevLog];
+    try {
+      status('Mengisi modal Tambah Jenis Objek Jaminan...');
+      await setSelectIfNeeded('object_jaminan.kategori_obyek', 'obyek_berseri_nomor',
+        'Kategori Objek OBJEK BERSERIAL NOMOR', log);
+      await sleep(600); // opsi sub kategori bisa dimuat ulang sistem
+      // Sub kategori: default Roda Dua (FIF motor). Roda Empat hanya
+      // bila Template menyebutnya eksplisit; header category select
+      // lama kosong di Template, jadi tidak dipakai menebak.
+      const semuaNilai = norm(Object.values(row).join(' '));
+      const rodaEmpat = /RODA EMPAT|KENDARAAN RODA 4/.test(semuaNilai);
+      await setSelectIfNeeded('object_jaminan.id_jenis_kategori_obyek',
+        rodaEmpat ? '2' : '1',
+        rodaEmpat ? 'Sub Kategori Kendaraan Roda Empat (dari Template)'
+                  : 'Sub Kategori Kendaraan Roda Dua (default FIF motor)', log);
+      await setText('object_jaminan.value_jenis_kategori.0.value',
+        row['category[0][input][13]'] || row.merk || row.merek, 'Merk', log);
+      await setText('object_jaminan.value_jenis_kategori.1.value',
+        row['category[0][input][14]'] || row.tipe, 'Tipe', log);
+      // Rangka/mesin APA ADANYA dari Template, tidak diedit/dinormalisasi
+      // (mengeditnya membuat pendaftaran jadi WFA, bukan RCE).
+      await setText('object_jaminan.value_jenis_kategori.2.value',
+        row['category[0][input][22]'] || row.no_rangka, 'No. Rangka (apa adanya)', log);
+      await setText('object_jaminan.value_jenis_kategori.3.value',
+        row['category[0][input][23]'] || row.no_mesin, 'No. Mesin (apa adanya)', log);
+      // Bukti Objek: uraian "1 Unit ..." dari ~a/bukti_kepemilikan
+      // (pola script lama). "MASIH DALAM PROSES"/kosong = tidak dikarang.
+      let bukti = String(row['category[0][input][~a]'] || row.bukti_kepemilikan ||
+        row.merk_model_ppk || row.model_kendaraan || row.bukti_obyek || '').trim();
+      if (/masih dalam proses/i.test(bukti)) bukti = '';
+      if (bukti && !/^1\s*unit\b/i.test(bukti)) bukti = `1 Unit ${bukti}`;
+      if (bukti) await setText('object_jaminan.value_jenis_kategori.4.value',
+        bukti, 'Bukti Objek', log);
+      else log.push('⚠ Bukti Objek: category[0][input][~a]/bukti_kepemilikan kosong atau "MASIH DALAM PROSES" di Excel, isi manual uraian "1 Unit ..."');
+      await setKursRupiah(log, dialog, 'Mata Uang');
+      // Nilai KURS disabled, dibiarkan sistem (Rupiah harusnya jadi 1).
+      await sleep(800);
+      const kursEl = byId('object_jaminan.nilai_kurs');
+      const kursNow = String(kursEl?.value ?? '').replace(/[^\d]/g, '');
+      if (kursNow && kursNow !== '0') log.push(`✓ Nilai KURS: ${kursEl.value} (sistem, tidak diubah)`);
+      else log.push('⚠ Nilai KURS masih 0/kosong dari sistem setelah Mata Uang dipilih, periksa manual sebelum Simpan');
+      // Jumlah Nilai = harga barang/produk (~b). BUKAN nilai
+      // penjaminan, BUKAN pokok pembiayaan.
+      const harga = String(row['category[0][input][~b]'] || row.harga_barang ||
+        row.harga_produk || '').replace(/[^\d]/g, '');
+      if (harga && harga !== '0') await setText('object_jaminan.nilai_nominal',
+        harga, 'Jumlah Nilai (harga barang/produk ~b)', log);
+      else log.push('⚠ Jumlah Nilai: category[0][input][~b] (harga barang) kosong/0 di Excel, isi manual');
+      const sebutanOk = await waitFor(() =>
+        String(byId('object_jaminan.sebutan_nominal_display')?.value ?? '').trim() || null,
+        8000, 300);
+      if (sebutanOk) log.push('✓ Sebutan Nominal terisi otomatis dari sistem');
+      else log.push('⚠ Sebutan Nominal belum terisi otomatis, periksa Mata Uang + Jumlah Nilai');
+      await sleep(600);
+      const kurang = [];
+      for (const [id, label] of [
+        ['object_jaminan.kategori_obyek', 'Kategori Objek'],
+        ['object_jaminan.id_jenis_kategori_obyek', 'Sub Kategori Objek'],
+        ['object_jaminan.value_jenis_kategori.0.value', 'Merk'],
+        ['object_jaminan.value_jenis_kategori.1.value', 'Tipe'],
+        ['object_jaminan.value_jenis_kategori.2.value', 'No. Rangka'],
+        ['object_jaminan.value_jenis_kategori.3.value', 'No. Mesin'],
+        ['object_jaminan.value_jenis_kategori.4.value', 'Bukti Objek'],
+        ['object_jaminan.nilai_kurs', 'Nilai KURS'],
+        ['object_jaminan.nilai_nominal', 'Jumlah Nilai'],
+        ['object_jaminan.sebutan_nominal_display', 'Sebutan Nominal'],
+      ]) {
+        const el = byId(id);
+        const v = String(el?.value ?? '').trim();
+        if (!el || !v || v === '0' || v === '0,00') kurang.push(`wajib kosong: ${label}`);
+        else if (el.getAttribute('aria-invalid') === 'true' || el.classList.contains('is-invalid'))
+          kurang.push(`tidak valid: ${label}`);
+      }
+      if (!/RUPIAH|IDR/.test(norm(reactSelectValue('Mata Uang', dialog))))
+        kurang.push('wajib belum terpilih: Mata Uang IDR');
+      const errors = [...dialog.querySelectorAll('.invalid-feedback')]
+        .filter(el => visible(el) && el.textContent.trim())
+        .map(el => el.textContent.trim());
+      if (errors.length) kurang.push(`error form: ${[...new Set(errors)].join('; ')}`);
+      const btnSimpan = [...dialog.querySelectorAll('button')]
+        .find(b => norm(b.textContent).includes('SIMPAN'));
+      if (btnSimpan && btnSimpan.disabled) kurang.push('tombol Simpan masih disabled (form belum valid)');
+      const masalah = log.filter(l => l.startsWith('⚠') || l.startsWith('✗'));
+      state.objekHandled = true;
+      if (kurang.length || masalah.length) {
+        status(`⛔ Modal objek jaminan berhenti sebelum Simpan, masih ada yang kurang:\n- ${[...kurang, ...masalah].join('\n- ')}\nPerbaiki manual, lalu klik Simpan sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      if (await autoSimpanModal(dialog, 'objek jaminan', log, objekDialog)) return;
+      status(`Modal objek jaminan lengkap dan Simpan aktif. Auto-Simpan modal MATI — periksa Merk/Tipe/Rangka/Mesin apa adanya, lalu klik "Simpan" SENDIRI.\nSetelah tersimpan, script klik + Tambah Nilai Penjaminan dan mengisi modalnya. Checkbox syarat & ketentuan tidak dicentang script.\n${log.join('\n')}`);
+    } catch (err) {
+      state.objekHandled = true;
+      status(`Berhenti mengisi modal objek jaminan karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.objekBusy = false;
+    }
+  }
+  // Parse angka rupiah tampilan form: "Rp 50.000" -> 50000,
+  // "Rp 17.229.640,00" -> 17229640, "0,00" -> 0. Null bila tidak ada angka.
+  function parseRupiah(v) {
+    let t = String(v ?? '').replace(/rp\.?/ig, '').replace(/\s/g, '');
+    if (!/\d/.test(t)) return null;
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+    else t = t.replace(/[^\d,.-]/g, '').replace(',', '.');
+    const n = Number(t);
+    return Number.isFinite(n) ? n : null;
+  }
+  const fmtRp = n => 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  // Isi modal Tambah Nilai Penjaminan, BERHENTI sebelum Simpan.
+  // Nilai Nominal = nilai penjaminan Template: jaminan_fidusia[]
+  // (mapping terkonfirmasi script lama), fallback nilai_penjaminan.
+  // BUKAN pokok_dasar, BUKAN harga barang ~b, BUKAN header penjaminan
+  // (di script lama header itu diisi pokok pembiayaan).
+  async function fillNilaiModal(prevLog = []) {
+    if (state.nilaiBusy) return;
+    const dialog = nilaiDialog();
+    if (!dialog) return;
+    if (!state.rows.length) {
+      status('Modal Nilai Penjaminan terbuka tapi Excel belum dimuat. Pilih file Excel Template di panel, lalu klik tombol Isi / Alt+Shift+F.', true);
+      return;
+    }
+    const row = { ...state.rows[state.index] };
+    state.nilaiBusy = true;
+    const log = [...prevLog];
+    try {
+      status('Mengisi modal Tambah Nilai Penjaminan...');
+      await setKursRupiah(log, dialog, 'KURS');
+      // Nilai KURS disabled, dibiarkan sistem (Rupiah harusnya jadi 1).
+      await sleep(800);
+      const kursEl = byId('object_jaminan.nilai_penjamin_nilai_kurs');
+      const kursNow = String(kursEl?.value ?? '').replace(/[^\d]/g, '');
+      if (kursNow && kursNow !== '0') log.push(`✓ Nilai KURS: ${kursEl.value} (sistem, tidak diubah)`);
+      else log.push('⚠ Nilai KURS masih 0/kosong dari sistem setelah KURS dipilih, periksa manual sebelum Simpan');
+      const nominalRaw = row['jaminan_fidusia[]'] || row.nilai_penjaminan || '';
+      const nominal = String(nominalRaw).replace(/[^\d]/g, '');
+      if (nominal && nominal !== '0') await setText('object_jaminan.nilai_penjamin_nominal',
+        nominal, `Nilai Nominal (nilai penjaminan ${row['jaminan_fidusia[]'] ? 'jaminan_fidusia[]' : 'nilai_penjaminan'})`, log);
+      else log.push('⚠ Nilai Nominal: jaminan_fidusia[]/nilai_penjaminan kosong/0 di Excel, isi manual nilai penjaminan (bukan pokok, bukan harga barang)');
+      // Nominal Rupiah + Sebutan Nominal auto dari sistem: tunggu,
+      // lalu verifikasi Nominal Rupiah sama dengan nominal yang diisi.
+      const autoOk = await waitFor(() => {
+        const rp = parseRupiah(byId('object_jaminan.nilai_penjamin_nominal_rupiah')?.value ?? '');
+        const tb = String(byId('object_jaminan.nilai_penjamin_terbilang_nominal')?.value ?? '').trim();
+        return rp && rp > 0 && tb ? { rp, tb } : null;
+      }, 8000, 300);
+      if (autoOk) {
+        log.push('✓ Nominal Rupiah + Sebutan Nominal terisi otomatis dari sistem');
+        if (nominal && nominal !== '0' && Math.round(autoOk.rp) !== Number(nominal))
+          log.push('⚠ Nominal Rupiah dari sistem TIDAK sama dengan Nilai Nominal yang diisi, periksa KURS + nominal sebelum Simpan');
+        else if (nominal && nominal !== '0')
+          log.push('✓ Nominal Rupiah sama dengan Nilai Nominal');
+      } else log.push('⚠ Nominal Rupiah/Sebutan Nominal belum terisi otomatis, periksa KURS + Nilai Nominal');
+      await sleep(600);
+      const kurang = [];
+      for (const [id, label] of [
+        ['object_jaminan.nilai_penjamin_nilai_kurs', 'Nilai KURS'],
+        ['object_jaminan.nilai_penjamin_nominal', 'Nilai Nominal'],
+        ['object_jaminan.nilai_penjamin_nominal_rupiah', 'Nominal Rupiah'],
+        ['object_jaminan.nilai_penjamin_terbilang_nominal', 'Sebutan Nominal'],
+      ]) {
+        const el = byId(id);
+        const v = String(el?.value ?? '').trim();
+        if (!el || !v || v === '0' || v === '0,00') kurang.push(`wajib kosong: ${label}`);
+        else if (el.getAttribute('aria-invalid') === 'true' || el.classList.contains('is-invalid'))
+          kurang.push(`tidak valid: ${label}`);
+      }
+      if (!/RUPIAH|IDR/.test(norm(reactSelectValue('KURS', dialog))))
+        kurang.push('wajib belum terpilih: KURS IDR');
+      const errors = [...dialog.querySelectorAll('.invalid-feedback')]
+        .filter(el => visible(el) && el.textContent.trim())
+        .map(el => el.textContent.trim());
+      if (errors.length) kurang.push(`error form: ${[...new Set(errors)].join('; ')}`);
+      const btnSimpan = [...dialog.querySelectorAll('button')]
+        .find(b => norm(b.textContent).includes('SIMPAN'));
+      if (btnSimpan && btnSimpan.disabled) kurang.push('tombol Simpan masih disabled (form belum valid)');
+      const masalah = log.filter(l => l.startsWith('⚠') || l.startsWith('✗'));
+      state.nilaiHandled = true;
+      if (kurang.length || masalah.length) {
+        status(`⛔ Modal nilai penjaminan berhenti sebelum Simpan, masih ada yang kurang:\n- ${[...kurang, ...masalah].join('\n- ')}\nPerbaiki manual, lalu klik Simpan sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      if (await autoSimpanModal(dialog, 'nilai penjaminan', log, nilaiDialog)) return;
+      status(`Modal nilai penjaminan lengkap dan Simpan aktif. Auto-Simpan modal MATI — periksa, lalu klik "Simpan" SENDIRI.\nSetelah tersimpan, script membaca Total Nilai Penjaminan + Harga Voucher dan memverifikasi PNBP. Checkbox syarat & ketentuan centang SENDIRI (script tidak mencentang); ${$('#ahuAutoNext').checked ? 'setelah dicentang script auto-klik Selanjutnya ke Langkah 5' : 'Auto mati, klik Selanjutnya manual'}.\n${log.join('\n')}`);
+    } catch (err) {
+      state.nilaiHandled = true;
+      status(`Berhenti mengisi modal nilai penjaminan karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.nilaiBusy = false;
+    }
+  }
+  // Baca Total Nilai Penjaminan + Harga Voucher + Kategori tarif dari
+  // halaman Langkah 4 (label <p> + nilai <h5>/<h6> di kotak yang sama;
+  // kategori = input disabled di bawah labelnya).
+  function bacaNilaiHalaman() {
+    const cariNilai = label => {
+      const el = [...document.querySelectorAll('p, span, div')]
+        .find(e => visible(e) && norm(e.textContent) === norm(label));
+      if (!el) return null;
+      let box = el;
+      for (let i = 0; i < 4 && box; i++) {
+        const h = [...box.querySelectorAll('h5, h6')]
+          .find(x => visible(x) && x.textContent.trim());
+        if (h) return h.textContent.trim();
+        box = box.parentElement;
+      }
+      return null;
+    };
+    const katLabel = [...document.querySelectorAll('label')]
+      .find(l => visible(l) && norm(l.textContent).startsWith('KATEGORI NILAI PENJAMINAN'));
+    const katBox = katLabel?.parentElement;
+    const kategori = katBox ? String(katBox.querySelector('input')?.value ?? '').trim() : '';
+    const totalTeks = cariNilai('Total Nilai Penjaminan');
+    const voucherTeks = cariNilai('Harga Voucher');
+    return { total: parseRupiah(totalTeks), totalTeks,
+             voucher: parseRupiah(voucherTeks), voucherTeks, kategori };
+  }
+  function skCheckbox() {
+    const lab = [...document.querySelectorAll('label')]
+      .find(l => visible(l) && norm(l.textContent).includes('SAYA SETUJU DENGAN SYARAT'));
+    return lab ? lab.querySelector('input[type="checkbox"]') : null;
+  }
+  // Objek + nilai penjaminan sudah tersimpan: verifikasi Total vs
+  // Harga Voucher (PNBP), lalu tunggu user mencentang S&K sendiri.
+  // Voucher cocok + S&K dicentang + Auto ON -> auto-Selanjutnya ke
+  // Langkah 5, BERHENTI minta HTML Konfirmasi Data.
+  async function handleStep4Ready(prevLog = []) {
+    if (state.step4ReadyBusy || state.step4NextClicked || nilaiDialog() || objekDialog()) return;
+    const { total, totalTeks, voucher, voucherTeks, kategori } = bacaNilaiHalaman();
+    const sk = skCheckbox();
+    const skChecked = !!(sk && sk.checked);
+    // Dedup laporan: hanya lapor ulang bila keadaan berubah.
+    const key = [total, voucher, voucherTeks, skChecked, $('#ahuAutoNext').checked].join('|');
+    const log = [...prevLog];
+    if (total === null || total <= 0) {
+      if (state.step4ReadyKey !== 'total:' + totalTeks) {
+        state.step4ReadyKey = 'total:' + totalTeks;
+        status(`Objek dan nilai penjaminan terdeteksi ada, tapi Total Nilai Penjaminan belum terbaca (${totalTeks || 'tidak ditemukan'}). Periksa halaman, script berhenti.\n${log.join('\n')}`, true);
+      }
+      return;
+    }
+    log.push(`✓ Total Nilai Penjaminan di halaman: ${fmtRp(total)}`);
+    if (kategori) log.push(`✓ Kategori Nilai Penjaminan (auto sistem): ${kategori}`);
+    if (voucher === null) {
+      if (state.step4ReadyKey !== 'voucher:' + voucherTeks) {
+        state.step4ReadyKey = 'voucher:' + voucherTeks;
+        status(`Total Nilai Penjaminan ${fmtRp(total)}, tapi Harga Voucher belum terbaca (${voucherTeks || 'tidak ditemukan'}). Menunggu sistem memuat tarif...\n${log.join('\n')}`);
+      }
+      return; // watcher mencoba lagi begitu voucher tampil angka
+    }
+    log.push(`✓ Harga Voucher di halaman: ${fmtRp(voucher)}`);
+    // Aturan PNBP: <Rp25jt = Rp50rb, >=Rp25jt = Rp75rb. Tepat Rp25jt:
+    // kategori tarif halaman yang jadi patokan (kategori 1 "sampai
+    // dengan Rp25.000.000"), dilaporkan apa adanya.
+    const tepatBatas = total === 25000000;
+    const harap = total < 25000000 ? 50000 : 75000;
+    const cocok = tepatBatas ? (voucher === 50000 || voucher === 75000)
+                             : voucher === harap;
+    if (tepatBatas)
+      log.push(`ℹ Total tepat Rp25.000.000 (batas kategori): Harga Voucher halaman ${fmtRp(voucher)} dijadikan patokan sesuai kategori tarif sistem.`);
+    if (!cocok) {
+      if (state.step4ReadyKey !== key) {
+        state.step4ReadyKey = key;
+        status(`⛔ BERHENTI: Harga Voucher ${fmtRp(voucher)} TIDAK cocok dengan aturan PNBP untuk Total Nilai Penjaminan ${fmtRp(total)} (harusnya ${fmtRp(harap)}: di bawah Rp25jt Rp50.000, Rp25jt ke atas Rp75.000).\nJangan lanjut dulu — periksa nilai penjaminan/kategori tarifnya. Script tidak auto-Selanjutnya.\n${log.join('\n')}`, true);
+      }
+      return;
+    }
+    if (!tepatBatas) log.push(`✓ Harga Voucher cocok aturan PNBP (${fmtRp(harap)})`);
+    if (!skChecked) {
+      if (state.step4ReadyKey !== key) {
+        state.step4ReadyKey = key;
+        status(`Objek + nilai penjaminan tersimpan dan voucher cocok. Script BERHENTI — centang "Saya setuju dengan syarat & ketentuan" SENDIRI setelah periksa (script tidak mencentang S&K).${$('#ahuAutoNext').checked ? ' Setelah dicentang, script auto-klik Selanjutnya ke Langkah 5.' : ' Auto mati: setelah centang, klik Selanjutnya manual.'}\n${log.join('\n')}`);
+      }
+      return;
+    }
+    log.push('✓ Syarat & ketentuan sudah dicentang user');
+    if (!$('#ahuAutoNext').checked) {
+      if (state.step4ReadyKey !== key) {
+        state.step4ReadyKey = key;
+        status(`Semua lengkap dan S&K sudah dicentang. Auto Selanjutnya MATI — klik "Selanjutnya" sendiri ke Langkah 5 Konfirmasi Data, lalu kirim HTML/screenshot-nya.\n${log.join('\n')}`);
+      }
+      return;
+    }
+    state.step4ReadyBusy = true;
+    try {
+      const btnNext = findButtonByText('Selanjutnya');
+      if (!btnNext) { status(`Langkah 4 lengkap tapi tombol Selanjutnya tidak ditemukan. Klik manual.\n${log.join('\n')}`, true); return; }
+      status('Langkah 4 lengkap + S&K dicentang. Auto-klik Selanjutnya ke Langkah 5...');
+      await sleep(1000 + Math.random() * 1500); // jeda manusiawi
+      const sk2 = skCheckbox();
+      if (!$('#ahuAutoNext').checked || !(sk2 && sk2.checked) || nilaiDialog() || objekDialog()) {
+        state.step4ReadyKey = '';
+        status(`Auto Selanjutnya dibatalkan (Auto dimatikan/S&K dilepas/modal terbuka). Klik Selanjutnya sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      state.step4NextClicked = true;
+      btnNext.click();
+      log.push('✓ Auto-klik Selanjutnya Langkah 4 -> 5');
+      const arrived = await waitFor(() => !step4Heading() && !step3Heading() && !step2Heading(), 10000, 300);
+      if (!arrived) {
+        status(`Sudah klik Selanjutnya tapi Langkah 5 belum terdeteksi dalam 10 detik (Langkah 4 masih tampil). Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+        return;
+      }
+      status(`Sampai Langkah 5 Konfirmasi Data. Script BERHENTI di sini — periksa ringkasannya, kirim HTML/screenshot Langkah 5 supaya bisa diverifikasi/diisi. Jangan klik submit/bayar dulu dari script.\n${log.join('\n')}`);
+    } finally {
+      state.step4ReadyBusy = false;
+    }
+  }
+  // Langkah 4: objek belum ada -> + Tambah Jenis Objek -> isi modal.
+  // Objek sudah ada + nilai penjaminan kosong -> + Tambah Nilai
+  // Penjaminan -> isi modalnya. Keduanya ada -> verifikasi voucher
+  // + tunggu S&K dicentang user (handleStep4Ready).
+  async function handleStep4(prevLog = []) {
+    if (state.step4Busy) return;
+    if (objekDialog()) { await fillObjekModal(prevLog); return; }
+    if (nilaiDialog()) { await fillNilaiModal(prevLog); return; }
+    if (!state.rows.length) {
+      status('Sampai Langkah 4 Objek Jaminan, tapi Excel belum dimuat. Pilih file Excel Template di panel, pastikan record terpilih benar, lalu klik tombol Isi / Alt+Shift+F.', true);
+      return;
+    }
+    state.step4Busy = true;
+    const log = [...prevLog];
+    try {
+      if (!objekAda()) {
+        const btn = sectionTambahButton('Jenis Objek Jaminan');
+        if (!btn) {
+          status(`Langkah 4 terdeteksi tapi tombol + Tambah Jenis Objek Jaminan tidak ditemukan. Klik manual, script akan mengisi modalnya.\n${log.join('\n')}`, true);
+          return;
+        }
+        status('Langkah 4: objek belum ada, mengklik + Tambah Jenis Objek Jaminan...');
+        await sleep(800 + Math.random() * 1000);
+        btn.click();
+        log.push('✓ Langkah 4: klik + Tambah Jenis Objek Jaminan');
+        const dialog = await waitFor(() => objekDialog(), 8000, 300);
+        if (!dialog) {
+          status(`Sudah klik + Tambah tapi modal Jenis Objek Jaminan belum terdeteksi. Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+          return;
+        }
+        state.step4Busy = false;
+        await fillObjekModal(log);
+        return;
+      }
+      log.push('✓ Objek jaminan sudah ada di Langkah 4');
+      if (nilaiKosong()) {
+        const btn = sectionTambahButton('Nilai Penjaminan');
+        if (!btn) {
+          status(`Objek sudah ada tapi tombol + Tambah Nilai Penjaminan tidak ditemukan. Klik manual, script akan mengisi modalnya.\n${log.join('\n')}`, true);
+          return;
+        }
+        status('Objek tersimpan. Mengklik + Tambah Nilai Penjaminan...');
+        await sleep(800 + Math.random() * 1000);
+        state.nilaiClicked = true;
+        btn.click();
+        log.push('✓ Langkah 4: klik + Tambah Nilai Penjaminan');
+        const dialog = await waitFor(() => nilaiDialog(), 8000, 300);
+        if (!dialog) {
+          status(`Sudah klik + Tambah Nilai Penjaminan tapi modal belum terdeteksi. Screenshot tampilan sekarang, script berhenti.\n${log.join('\n')}`, true);
+          return;
+        }
+        state.step4Busy = false;
+        await fillNilaiModal(log);
+        return;
+      }
+      state.step4Busy = false;
+      await handleStep4Ready(log);
+      return;
+    } catch (err) {
+      status(`Berhenti di Langkah 4 karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.step4Busy = false;
+    }
+  }
+
+  // ---------- Isi Langkah 1 ----------
+  async function fillStep1() {
+    if (nilaiDialog()) { state.nilaiHandled = false; await fillNilaiModal([]); return; }
+    if (objekDialog()) { state.objekHandled = false; await fillObjekModal([]); return; }
+    if (step4Heading()) { state.step4Handled = true; await handleStep4([]); return; }
+    if (perjanjianDialog()) { state.perjanjianHandled = false; await fillPerjanjianModal([]); return; }
+    if (penerimaDialog()) { state.modalHandled = false; await fillPenerimaModal([]); return; }
+    if (step2Heading()) { resetStep2Flags(); state.step2Handled = true; await handleStep2([]); return; }
+    if (step3Heading()) { state.step3Handled = true; await handleStep3([]); return; }
+    if (state.busy || !state.rows.length) return;
+    const row = { ...state.rows[state.index] };
+    if (!byId('identity_pemberi.jenis_pendaftaran')) {
+      status('Form Langkah 1 tidak ditemukan. Buka menu Pendaftaran → Mulai Pendaftaran dulu, lalu klik lagi.', true);
+      return;
+    }
+    // Email WAJIB di form baru. Cek SEBELUM mengisi apa pun: bila
+    // email_pemberi kosong dan fallback panel juga kosong/tidak valid,
+    // berhenti di sini — jangan isi form setengah lalu ditolak.
+    const emailAwal = String(row.email_pemberi || '').trim() || $('#ahuEmailFb').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAwal)) {
+      const fb = $('#ahuEmailFb');
+      fb.style.border = '2px solid #dc2626';
+      fb.focus();
+      status('⛔ BERHENTI SEBELUM MENGISI: Email wajib di form baru, tapi email_pemberi di Excel kosong dan Email fallback di panel belum diisi (atau formatnya tidak valid).\nIsi Email fallback di panel ini dulu, lalu klik "Isi Langkah 1" lagi. Form belum disentuh sama sekali.', true);
+      return;
+    }
+    $('#ahuEmailFb').style.border = '';
+    state.busy = true; update();
+    const log = [];
+    try {
+      // Aturan nama: sama -> nama_debitur dikosongkan.
+      if (norm(row.nm_debitur) && norm(row.nm_debitur) === norm(row.nm_pemberi)) row.nm_debitur = '';
+      const nik = String(row.nik_npwp_pemberi || '').replace(/\D/g, '');
+      // Jenis kelamin dari NIK digit 7-8: 01-31 laki-laki, 41-71 perempuan.
+      const dd = parseInt(nik.slice(6, 8), 10);
+      const gender = dd >= 1 && dd <= 31 ? 'Laki-Laki' : dd >= 41 && dd <= 71 ? 'Perempuan' : '';
+      const jenisRaw = norm(row.jenis_penggunaan);
+      const jenis = jenisRaw === 'PRODUKTIF' || jenisRaw === '1' ? 'Produktif'
+        : jenisRaw === 'KONSUMTIF' || jenisRaw === '2' ? 'Konsumtif' : '';
+      const email = String(row.email_pemberi || '').trim() || $('#ahuEmailFb').value.trim();
+      const hp = String(row.no_hp_pemberi || '').replace(/\D/g, '') || $('#ahuHpFb').value.replace(/\D/g, '');
+      const kodePos = row.kode_pos_pemberi || row.kodepos_pemberi || row.kode_pos || '';
+      const rw = String(row.rw_pemberi || '').trim() || '000';
+
+      status(`Mengisi Langkah 1 untuk ${row.nm_pemberi || 'record ini'}...`);
+      await setSelect('identity_pemberi.jenis_pendaftaran', 'perseorangan', 'Pemberi Perseorangan', log);
+      await setSelect('identity_pemberi.kewarganegaraan', 'WNI', 'Kewarganegaraan WNI', log);
+      if (jenis) await setSelect('identity_pemberi.jenis_penggunaan', jenis, `Jenis Penggunaan ${jenis}`, log);
+      else log.push('⚠ Jenis Penggunaan: kosong/tidak dikenal di Excel, pilih manual');
+      if (jenis === 'Produktif') log.push('⚠ Jenis Sub Penggunaan (Mikro/Kecil/Menengah): manual, tidak ditebak');
+
+      await setText('identity_pemberi.nama', row.nm_pemberi, 'Nama Pemberi', log);
+      if (gender) await setSelect('identity_pemberi.jenis_kelamin', gender, `Jenis Kelamin ${gender} (dari NIK)`, log);
+      else log.push('⚠ Jenis Kelamin: NIK kosong/tidak valid, pilih manual');
+      await setText('identity_pemberi.email', email,
+        String(row.email_pemberi || '').trim() ? 'Email (dari Excel)' : 'Email (fallback panel)', log);
+      await setText('identity_pemberi.no_tlpon', hp, 'Nomor Telepon', log);
+      await setText('identity_pemberi.npwp', nik, 'NPWP (=NIK)', log);
+      const nikTerisi = await setText('identity_pemberi.nik', nik, 'NIK', log);
+      let verif = null;
+      // Verifikasi Dukcapil wajib: klik ikon kaca pembesar di sebelah NIK.
+      // Bila gagal/tidak cocok, BERHENTI di sini — wilayah tidak diisi.
+      if (nikTerisi) {
+        verif = await verifyNikDukcapil(log);
+        if (verif.ok === false) {
+          status(`⛔ BERHENTI: verifikasi Dukcapil gagal untuk record ini. Periksa NIK/nama pemberi, jangan lanjutkan wilayah dan jangan klik Selanjutnya.\n${log.join('\n')}`, true);
+          return;
+        }
+      } else {
+        log.push('⚠ Verifikasi Dukcapil dilewati karena NIK kosong — isi NIK manual lalu klik ikon kaca pembesar di sebelahnya');
+      }
+      await setText('identity_pemberi.nama_debitur', row.nm_debitur, 'Nama Debitur', log, { required: false });
+      if (!row.nm_debitur) log.push('✓ Nama Debitur dikosongkan (sama dengan pemberi)');
+
+      // Wilayah berjenjang: berhenti berurutan, yang gagal dilaporkan.
+      await setRegion('Provinsi', row.provinsi_pemberi, log);
+      await setRegion('Kabupaten/Kota', row.sel_kab_kota || row.kab_kota_pemberi, log);
+      await setRegion('Kecamatan', row.kecamatan_pemberi, log);
+      await setRegion('Kelurahan/Desa', row.kelurahan_pemberi, log);
+
+      await setText('identity_pemberi.rt', String(row.rt_pemberi || '').trim(), 'RT', log, { required: false });
+      await setText('identity_pemberi.rw', rw, 'RW', log, { required: false });
+      await setText('identity_pemberi.kode_pos', kodePos, 'Kode Pos', log);
+      const { alamat, dilengkapi, cadanganKecamatan } = composeAlamat(row);
+      await setText('identity_pemberi.alamat', alamat, 'Alamat Lengkap', log);
+      if (dilengkapi) log.push(`✓ Alamat asli di Excel terlalu pendek (<15 karakter), dilengkapi nama desa/kelurahan${cadanganKecamatan ? ' + kecamatan (cadangan, gabungan masih <10 karakter)' : ''} jadi: ${alamat}`);
+
+      await sleep(800); // beri waktu validasi form selesai render
+      const reasons = checkStep1Ready(log, verif);
+      if (!$('#ahuAutoNext').checked) {
+        status(`Langkah 1 selesai diisi. Auto Selanjutnya MATI di panel — periksa semua field, lalu klik "Selanjutnya" SENDIRI.${reasons.length ? `\nCatatan gerbang: ${reasons.join('; ')}` : ''}\n${log.join('\n')}`,
+          reasons.length > 0);
+        return;
+      }
+      if (reasons.length) {
+        status(`⛔ Langkah 1 selesai tapi TIDAK auto-Selanjutnya:\n- ${reasons.join('\n- ')}\nPeriksa/perbaiki manual, lalu klik "Selanjutnya" sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      const btnNext = findButtonByText('Selanjutnya');
+      if (!btnNext) {
+        status(`Langkah 1 bersih dan Dukcapil VALID, tapi tombol "Selanjutnya" tidak ditemukan. Klik manual.\n${log.join('\n')}`, true);
+        return;
+      }
+      status('Langkah 1 bersih + Dukcapil VALID. Auto-klik Selanjutnya ke Langkah 2...');
+      await sleep(1000 + Math.random() * 1500); // jeda manusiawi 1-2,5 detik
+      if (!$('#ahuAutoNext').checked) {
+        status(`Auto Selanjutnya dimatikan saat jeda — script berhenti, klik "Selanjutnya" sendiri.\n${log.join('\n')}`, true);
+        return;
+      }
+      btnNext.click();
+      log.push('✓ Auto-klik Selanjutnya -> Langkah 2');
+      const arrived = await waitFor(() => step2Heading(), 10000, 300);
+      if (!arrived) {
+        status(`Sudah klik Selanjutnya tapi Langkah 2 (Informasi Penerima Fidusia) belum terdeteksi dalam 10 detik. Periksa tampilan form, script berhenti.\n${log.join('\n')}`, true);
+        return;
+      }
+      state.step2Handled = true; // watcher tidak dobel menangani
+      await handleStep2(log);
+    } catch (err) {
+      status(`Berhenti karena error: ${err.message}\n${log.join('\n')}`, true);
+    } finally {
+      state.busy = false; update();
+    }
+  }
+
+  // ---------- Baca Excel (pola sama script lama) ----------
+  $('#ahuFile').addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      if (typeof XLSX === 'undefined') throw new Error('Library pembaca Excel belum dimuat, refresh halaman.');
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: false });
+      const sheetName = wb.SheetNames.includes('DATA_FIDUSIA') ? 'DATA_FIDUSIA' : wb.SheetNames[0];
+      const parsed = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: false, defval: '' });
+      const clean = parsed.filter(r => Array.isArray(r) && r.some(v => String(v ?? '').trim() !== ''));
+      if (clean.length < 2) throw new Error('Sheet harus berisi header dan minimal satu baris data.');
+      const keys = new Set(['nm_debitur', 'no_perjanjian', 'no_akta', 'tgl_akta', 'nm_pemberi', 'nik_npwp_pemberi', 'pokok_dasar']);
+      let hi = 0, best = 0;
+      clean.forEach((r, i) => {
+        const score = r.filter(v => keys.has(String(v ?? '').trim())).length;
+        if (score > best) { best = score; hi = i; }
+      });
+      state.headers = clean[hi].map(h => String(h ?? '').trim());
+      state.rows = clean.slice(hi + 1)
+        .filter(c => c.some(v => String(v ?? '').trim() !== ''))
+        .map(c => Object.fromEntries(state.headers.map((h, i) => [h, String(c[i] ?? '').trim()]).filter(([h]) => h)));
+      state.index = 0; resetStep2Flags(); state.fileName = file.name;
+      buildBatches(); populateBatchSelect();
+      $('#ahuFileInfo').textContent = `${file.name} · sheet ${sheetName} · ${state.rows.length} record · ${state.headers.length} kolom · ${state.batches.length} batch`;
+      status(`Excel dimuat: ${state.rows.length} record (sheet ${sheetName}). Buka form Pendaftaran, lalu klik "Isi Langkah 1".`);
+      update();
+    } catch (err) {
+      state.rows = []; state.batches = []; state.batchKey = ''; populateBatchSelect(); update();
+      status(`Gagal membaca Excel: ${err.message}`, true);
+    }
+  });
+  $('#ahuFill').addEventListener('click', fillStep1);
+  $('#ahuPrev').addEventListener('click', () => goToRecord(-1));
+  $('#ahuNext').addEventListener('click', () => goToRecord(1));
+  $('#ahuBatch').addEventListener('change', () => {
+    state.batchKey = $('#ahuBatch').value;
+    const idxs = batchIndices();
+    if (!idxs.length) { update(); return; }
+    state.index = idxs[0]; resetStep2Flags(); update();
+    const b = state.batches.find(x => x.key === state.batchKey);
+    status(b ? `Batch ${b.label} dipilih (${b.indices.length} record). Record pertama batch ini sudah dipilih.` : `Semua record dipilih (${state.rows.length} record).`);
+  });
+  $('#ahuJumpBtn').addEventListener('click', jumpToRecord);
+  $('#ahuJump').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); jumpToRecord(); } });
+  // Pantau Langkah 2 + modal penerima:
+  // - modal terbuka & belum ditangani -> isi modal FIF (retry otomatis
+  //   begitu email/HP penerima panel valid);
+  // - modal tertutup -> reset, kedatangan berikutnya ditangani lagi;
+  // - tiba Langkah 2 tabel kosong -> klik + Tambah lalu isi modal;
+  // - tabel berisi FIF (user sudah Simpan) -> auto-Selanjutnya ke 3.
+  setInterval(() => {
+    const dialog = penerimaDialog();
+    if (!dialog) state.modalHandled = false;
+    else if (!state.modalBusy && !state.modalHandled) {
+      const v = panelPenerimaValid();
+      if (v.emailOk && v.hpOk) fillPenerimaModal([]);
+      else if (!state.modalWarned) { state.modalWarned = true; fillPenerimaModal([]); }
+      return;
+    }
+    if (dialog) return;
+    state.modalWarned = false;
+    const pDialog = perjanjianDialog();
+    if (!pDialog) state.perjanjianHandled = false;
+    else if (!state.perjanjianBusy && !state.perjanjianHandled) { fillPerjanjianModal([]); return; }
+    if (pDialog) return;
+    const oDialog = objekDialog();
+    if (!oDialog) state.objekHandled = false;
+    else if (!state.objekBusy && !state.objekHandled) { fillObjekModal([]); return; }
+    if (oDialog) return;
+    const nDialog = nilaiDialog();
+    if (!nDialog) state.nilaiHandled = false;
+    else if (!state.nilaiBusy && !state.nilaiHandled) { fillNilaiModal([]); return; }
+    if (nDialog) return;
+    if (step4Heading()) {
+      if (state.busy || state.step4Busy || state.objekBusy || state.nilaiBusy) return;
+      if (objekAda() && !nilaiKosong()) {
+        // Objek + nilai tersimpan: verifikasi voucher + tunggu S&K user.
+        if (!state.step4NextClicked) handleStep4Ready([]);
+      } else if (objekAda() && nilaiKosong() && !state.nilaiClicked) {
+        state.step4Handled = true;
+        handleStep4([]);
+      } else if (!state.step4Handled) {
+        state.step4Handled = true;
+        handleStep4([]);
+      }
+      return;
+    }
+    state.step4Handled = false;
+    state.nilaiClicked = false;
+    state.step4ReadyKey = '';
+    state.step4NextClicked = false;
+    if (step3Heading()) {
+      if (state.busy || state.step3Busy) return;
+      if (perjanjianRows().length) {
+        if (!state.step3NextClicked) handleStep3Ready([]);
+      } else if (!state.step3Handled) {
+        state.step3Handled = true;
+        handleStep3([]);
+      }
+      return;
+    }
+    state.step3Handled = false;
+    state.step3NextClicked = false;
+    state.step3ReadyNotified = false;
+    if (!step2Heading()) { resetStep2Flags(); return; }
+    if (state.busy || state.step2Busy) return;
+    const names = penerimaNames();
+    if (names.some(n => norm(n).includes('FEDERAL INTERNATIONAL FINANCE'))) {
+      if (!state.step2NextClicked) handleStep2Ready([]);
+    } else if (!state.step2Handled) {
+      state.step2Handled = true;
+      handleStep2([]);
+    }
+  }, 1000);
+  document.addEventListener('keydown', e => {
+    if (e.altKey && e.shiftKey && e.code === 'KeyF') { e.preventDefault(); fillStep1(); return; }
+    // Shortcut lama Alt+A/S/D/F (tangan kiri), kecuali fokus di pemilih file.
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && t.type === 'file') return;
+    const k = String(e.key || '').toLowerCase();
+    if (k === 's') { e.preventDefault(); if (!$('#ahuFill').disabled) fillStep1(); }
+    else if (k === 'd') { e.preventDefault(); if (!$('#ahuNext').disabled) goToRecord(1); }
+    else if (k === 'a') { e.preventDefault(); if (!$('#ahuPrev').disabled) goToRecord(-1); }
+    else if (k === 'f') { e.preventDefault(); const j = $('#ahuJump'); j.focus(); j.select(); }
+  });
+  update();
+})();
