@@ -1,0 +1,18 @@
+---
+id: "182"
+date: "23 DEC 2026"
+tag: "AI & TECHNOLOGY / FRONTIER MODELS"
+category: "AI & TECHNOLOGY"
+title: "Claude Opus 5.6 Arrives Smarter, Same Price, With a Leash"
+excerpt: "Anthropic launched Claude Opus 5.6 and Sonnet 5.6 on December 21 at unchanged prices, made Sonnet 5.6 the free-plan default, and wrapped both in safeguards strict enough to delay Opus's release."
+source: "Anthropic"
+url: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+tags: ["Claude Opus 5.6", "Claude Sonnet 5.6", "Anthropic", "AI models", "Claude 3D Builds", "AI safeguards", "coding agents"]
+hashtags: ["#Claude", "#Anthropic", "#AI", "#LLM", "#TechNews"]
+---
+
+Anthropic merilis Claude Opus 5.6 dan Claude Sonnet 5.6 pada 21 Desember 2026, dua model untuk coding, analisis, dan desain yang diklaim jauh lebih cerdas dari generasi 5.5 — tanpa kenaikan harga. Opus 5.6 tetap $4 per juta token input dan $20 per juta token output, Sonnet 5.6 tetap $2 dan $10, dan Sonnet 5.6 langsung dijadikan model default di paket gratis claude.ai. Peningkatan terbesarnya ada di visi dan kesadaran spasial: Opus 5.6 jauh lebih baik membangun simulasi dan visualisasi, membantu pekerjaan front-end, membaca grafik dan dokumen padat, sampai memproduksi model 3D — kemampuan yang sekalian melahirkan Claude 3D Builds, tipe artifact baru untuk membuat dan menyempurnakan model 3D dari instruksi teks. Di tabel benchmark Anthropic, Opus 5.6 mencetak 65 di AA Intelligence Index v5.1, di atas GPT-6.3 Astra (61) dan Gemini 4 Neon (59), sementara Sonnet 5.6 di angka 59. Kedua model juga masuk ke Claude Duet, agen proaktif Anthropic, dan pelanggan berbayar yang memenuhi syarat dapat limit pemakaian hingga 2x lipat dari 21 Desember sampai 3 Januari.
+
+Yang membuat rilis ini beda bukan cuma skornya, tapi remnya. Anthropic mengaku menahan rilis umum Opus 5.6 demi memperkuat safeguard di area berisiko tertinggi: biologi, cybersecurity, kriptografi, dan irisan sempit riset AI soal pretraining LLM. Permintaan yang terdeteksi masuk kategori itu umumnya dialihkan otomatis ke model yang lebih lama, dan Anthropic terang-terangan bilang safeguard-nya saat ini konservatif — mereka lebih memilih mulai terlalu ketat lalu melonggarkan sambil mengurangi false positive, daripada mengambil risiko modelnya disalahgunakan. Alasannya tidak main-main: tanpa safeguard, Opus 5.6 dinilai melewati ambang CB-2 dalam Responsible Scaling Policy mereka, yaitu titik di mana model bisa menyediakan keahlian langka yang dibutuhkan tim bermodal besar untuk membangun senjata kimia atau biologi baru. Sonnet 5.6 tidak melewati ambang itu, tapi cukup mampu di biologi sehingga untuk pertama kalinya safeguard yang sama diterapkan ke model kelas Sonnet.
+
+Pandangan PMA: harga tetap plus Sonnet jadi default gratis adalah kabar paling konkret buat pengguna biasa — kecerdasan nyaris frontier sekarang jadi lantai, bukan kemewahan, jadi alasan untuk tetap di model lama makin tipis. Tapi pola rilisnya yang perlu dicatat: model frontier sekarang datang sepaket dengan classifier yang memutuskan pertanyaan mana yang boleh dijawab model terbaik dan mana yang diturunkan ke model lama, dan Anthropic sendiri mengakui sebagian pekerjaan sah akan ikut terblokir untuk sementara. Buat developer dan tim kecil, tindakannya praktis: uji Opus 5.6 dan Sonnet 5.6 di tugas nyata kalian minggu ini selagi limitnya dobel, ukur biaya per tugasnya — bukan cuma skor benchmark vendor — dan kalau workflow kalian menyentuh keamanan, kriptografi, atau riset model, siapkan jalur fallback karena redirect itu nyata dan akan terasa. Kecerdasan naik, harga diam, tapi aksesnya makin diatur; yang menang adalah yang cepat beradaptasi, bukan yang cuma kagum sama angkanya.
