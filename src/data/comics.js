@@ -5,6 +5,30 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 106',
+    title: 'GAME BARU, INSTALL DULU',
+    premise: 'Game baru dibeli semangat mau main, malamnya habis buat install dan update lagi.',
+    date: '23 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=12UKT7yfRpJFoiMgMy0sbFln5q4qTJ5Gz&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1SDLTCBukqvpq44A26GK9rR50Cozh0rIw&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1yyFBBMNagzNQCitrndHkCpEJuESxLWxD&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 105',
+    title: 'BUSNYA MOGOK, PENUMPANGNYA IKUT MOGOK',
+    premise: 'Bus mogok di tol, penumpang dioper ke bus lain, tiba telat 6 jam lalu kasih review bintang 0.',
+    date: '22 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1SJSk4wxTH6WaG3eqg_eF8G_XjfftdtvQ&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1Nd5fDft0Jxs9ma3mtBN1Jv2VC1r9N_2Y&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1porFnArkFWeOV0bdjct_T_c5PWYzBG8Q&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 104',
     title: 'SIRUPNYA BELUM KE BELI',
     premise: 'Kemarin bro membandingkan harga sirup sampai lupa bikin kopi, hari ini gelas dan es sudah siap tapi sirupnya tetap belum kebeli juga.',
