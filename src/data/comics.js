@@ -5,6 +5,42 @@
 // entry here. Only metadata lives in this repo, so it never fills up.
 const comics = [
   {
+    id: 'EP 109',
+    title: 'GAGAL JOGING, HUJANNYA DATANG',
+    premise: 'bro gagal joging sore karena hujan, akhirnya joging di ruang tamu',
+    date: '28 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1Z-JiSzm8gKRWwvv6pKwaem4LpCzA7V4O&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1xXycRg402sCFuTlgxsSozE8co_ISkY3N&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1siJGPwunem6no89TEU_HF1iskUkCOcp5&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 108',
+    title: 'GALONNYA KOSONG, KOPINYA NUNGGU',
+    premise: 'bro bangun mau bikin kopi, galon dispenser ternyata kosong, dikocok cuma keluar satu tetes',
+    date: '26 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1zty1eJ35n1545Q5KEL7GlcrFaHsI1GAP&sz=w1080',
+      'https://drive.google.com/thumbnail?id=17pUr29z50VLFVbuIjz9aZVcda26Qtvrv&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1iafO8-rBNgTQhfwbZxNrJaM9ZrwXPTd2&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
+    id: 'EP 107',
+    title: 'BURU-BURU, KANTORNYA LIBUR',
+    premise: 'bro lupa kantor libur Nataru, buru-buru dikira telat ternyata kantornya tutup',
+    date: '25 DEC 2026',
+    slides: [
+      'https://drive.google.com/thumbnail?id=1pODkW3PKy0264711t3IjMFTzPO5zNA06&sz=w1080',
+      'https://drive.google.com/thumbnail?id=1B3qdPlVVFhcmjNpUbx87LWSlMOcEnvTd&sz=w1080',
+      'https://drive.google.com/thumbnail?id=15cHlXjgGs7GhCyJ_fHM4wK32dOamcS9M&sz=w1080',
+    ],
+    instagram: 'https://www.instagram.com/imam_falahi/',
+  },
+  {
     id: 'EP 106',
     title: 'GAME BARU, INSTALL DULU',
     premise: 'Game baru dibeli semangat mau main, malamnya habis buat install dan update lagi.',
