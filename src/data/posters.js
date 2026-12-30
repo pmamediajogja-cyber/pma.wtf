@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'malam-di-ngobaran',
+    brand: 'MALAM DI NGOBARAN',
+    niche: 'NGOBARAN VOL. 01 art print',
+    tagline: 'Moonlight over the quiet southern shore.',
+    signs:
+      'Poster = moonlit temple cliff; Frame mockup = reading corner',
+    image: 'https://drive.google.com/thumbnail?id=1uDQIU7aDvmP00Gf5wV6NmCLHap1vIRTA&sz=w1080',
+    date: '30 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'malam-di-tamansari',
     brand: 'MALAM DI TAMANSARI',
     niche: 'TAMANSARI VOL. 01 art print',
