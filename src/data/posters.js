@@ -4,6 +4,17 @@
 // new poster to the 'PMA.WTF - Brand Posters' folder and prepends an entry here.
 const posters = [
   {
+    id: 'pagi-di-jogan',
+    brand: 'PAGI DI JOGAN',
+    niche: 'JOGAN VOL. 01 art print',
+    tagline: 'Where the waterfall meets the morning sea.',
+    signs:
+      'Poster = golden dawn over waterfall shore; Frame mockup = cafe wall',
+    image: 'https://drive.google.com/thumbnail?id=1cXOyBgPgH1p0m04j6Wjle8ECISl6KktF&sz=w1080',
+    date: '31 Dec 2026',
+    instagram: 'https://www.instagram.com/tugelanboto_/',
+  },
+  {
     id: 'malam-di-ngobaran',
     brand: 'MALAM DI NGOBARAN',
     niche: 'NGOBARAN VOL. 01 art print',
